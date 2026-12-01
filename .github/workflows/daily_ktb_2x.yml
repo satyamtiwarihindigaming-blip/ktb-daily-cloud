@@ -35,13 +35,13 @@ jobs:
       - name: Install FFmpeg & Skia system libraries
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg libglib2.0-0
-          sudo apt-get install -y libgl1 || sudo apt-get install -y libgl1-mesa-glx || true
+          sudo apt-get install -y ffmpeg libglib2.0-0 libegl1 libgl1 libfontconfig1 libfreetype6
 
       - name: Install Python dependencies
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
+          python -c "import skia; print('Skia OK:', skia.Surface.MakeRasterN32Premul(10, 10))"
 
       - name: Run Autonomous KTB Episode Pipeline
         env:
