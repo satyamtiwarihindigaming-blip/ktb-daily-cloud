@@ -21,6 +21,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import time
 from typing import Any, Dict, List
 import urllib.request
 
@@ -219,14 +220,22 @@ def upload_github_cdn_asset(mp4_path: Path, repo: str, tag: str = "ktb-cdn-v1") 
     return public_url
 
 
+def _buffer_graphql(query: str, variables: Dict[str, Any], buffer_token: str, timeout: int = 30) -> Dict[str, Any]:
+    req = urllib.request.Request(
+        BUFFER_GRAPHQL_URL,
+        data=json.dumps({"query": query, "variables": variables}).encode("utf-8"),
+        headers={"Authorization": f"Bearer {buffer_token}", "Content-Type": "application/json"},
+    )
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return json.loads(r.read().decode("utf-8"))
+
+
 def publish_buffer_reel(video_url: str, caption: str, buffer_token: str, channel_id: str = BUFFER_CHANNEL_ID) -> Dict[str, Any]:
-    """Publish Reel to @grow10z via Buffer GraphQL API (`shareNow` with `addToQueue` fallback)."""
-    mutation = """
+    """Queue and immediately publish Reel to @grow10z via Buffer (`addToQueue` -> `publishPostNow` -> poll)."""
+    create_mut = """
     mutation CreatePost($input: CreatePostInput!) {
       createPost(input: $input) {
-        ... on PostActionSuccess {
-          post { id status dueAt channelService }
-        }
+        ... on PostActionSuccess { post { id status dueAt channelService } }
         ... on InvalidInputError { message }
         ... on UnauthorizedError { message }
         ... on UnexpectedError { message }
@@ -235,34 +244,72 @@ def publish_buffer_reel(video_url: str, caption: str, buffer_token: str, channel
       }
     }
     """
-    for mode in ("shareNow", "addToQueue"):
+    pub_mut = """
+    mutation PublishNow($input: PublishPostNowInput!) {
+      publishPostNow(input: $input) {
+        ... on PostActionSuccess { post { id status } }
+        ... on UnauthorizedError { message }
+        ... on UnexpectedError { message }
+        ... on RestProxyError { message }
+      }
+    }
+    """
+    poll_q = """
+    query GetPost($input: PostInput!) {
+      post(input: $input) {
+        id
+        status
+        externalLink
+        error { message rawError }
+      }
+    }
+    """
+    try:
         variables = {
             "input": {
                 "channelId": channel_id,
                 "schedulingType": "automatic",
-                "mode": mode,
+                "mode": "addToQueue",
                 "text": caption,
                 "assets": [{"video": {"url": video_url}}],
                 "metadata": {"instagram": {"type": "reel", "shouldShareToFeed": True}},
             }
         }
-        req = urllib.request.Request(
-            BUFFER_GRAPHQL_URL,
-            data=json.dumps({"query": mutation, "variables": variables}).encode("utf-8"),
-            headers={"Authorization": f"Bearer {buffer_token}", "Content-Type": "application/json"},
-        )
-        try:
-            with urllib.request.urlopen(req, timeout=45) as r:
-                resp = json.loads(r.read().decode("utf-8"))
-            cp = resp.get("data", {}).get("createPost", {})
-            if cp.get("post"):
-                print(f"[Buffer] Published ({mode}): {cp['post']}")
-                return {"ok": True, "mode": mode, "post": cp["post"]}
+        resp = _buffer_graphql(create_mut, variables, buffer_token)
+        cp = resp.get("data", {}).get("createPost", {})
+        post = cp.get("post")
+        if not post:
             err = cp.get("message") or resp.get("errors")
-            print(f"[Buffer] Mode {mode} returned error: {err}")
-        except Exception as exc:
-            print(f"[Buffer] Mode {mode} failed ({exc})")
-    return {"ok": False}
+            print(f"[Buffer] CreatePost error: {err}")
+            return {"ok": False, "error": err}
+
+        post_id = post["id"]
+        print(f"[Buffer] Queued post {post_id}, triggering publishPostNow...")
+        pub_resp = _buffer_graphql(pub_mut, {"input": {"id": post_id}}, buffer_token)
+        pub_post = pub_resp.get("data", {}).get("publishPostNow", {}).get("post")
+        if not pub_post:
+            err = pub_resp.get("data", {}).get("publishPostNow", {}).get("message") or pub_resp.get("errors")
+            print(f"[Buffer] publishPostNow error: {err}")
+
+        # Poll up to 90s for Buffer -> Instagram ingestion result
+        for attempt in range(18):
+            time.sleep(5)
+            st_resp = _buffer_graphql(poll_q, {"input": {"id": post_id}}, buffer_token)
+            pdata = st_resp.get("data", {}).get("post") or {}
+            status = pdata.get("status")
+            print(f"[Buffer] Poll {attempt+1}/18: status={status}")
+            if status == "sent":
+                print(f"[Buffer] LIVE on Instagram! Link: {pdata.get('externalLink')}")
+                return {"ok": True, "mode": "publishPostNow", "post": pdata}
+            if status == "error":
+                perr = pdata.get("error")
+                print(f"[Buffer] Instagram publish failed: {perr}")
+                return {"ok": False, "post": pdata, "error": perr}
+
+        return {"ok": True, "mode": "sending_timeout", "post": {"id": post_id, "status": "sending"}}
+    except Exception as exc:
+        print(f"[Buffer] Publish exception ({exc})")
+        return {"ok": False, "error": str(exc)}
 
 
 def send_telegram_alert(text: str) -> None:

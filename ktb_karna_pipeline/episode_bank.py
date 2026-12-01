@@ -28,31 +28,32 @@ EPISODE_CATALOG: List[Dict[str, Any]] = [
             "Silent endurance vs unfair punishment: Karna endured an insect boring "
             "into his thigh so Guru Parashurama could sleep, yet lost everything to a curse."
         ),
-        "yt_title": "Guru Ne Shraap Diya Jab Khoon Bah Raha Tha 😱💔 | Karna Ka Sabse Bada Dard #shorts #karna",
+        "yt_title": "Guru Ne Shraap Diya Jab Khoon Bah Raha Tha 😱💔 | Karna Ka Dard #shorts #karna",
         "yt_desc": (
-            "Bhai soch — tu apne teacher ki neend bachane ke liye khud ka khoon behne de, "
-            "aur wahi teacher uth kar tujhe sabse bada shraap de de! 😭\n\n"
+            "Bhai ek baat seriously soch — tu apne guru ki neend bachane ke liye khud ka khoon behne de, "
+            "aur wahi guru uth kar tujhe zindagi ka sabse bada shraap de de! 😭💔\n\n"
             "Yahi hua tha Suryaputra Karna ke saath:\n"
             "1️⃣ Guru Parashurama unki jangha par sar rakh kar so rahe the\n"
-            "2️⃣ Ek vishaila keeda unka maans cheer raha tha — par Karna hile tak nahi\n"
-            "3️⃣ Khoon se guru jaage aur bole: 'Tu Kshatriya hai! Ant samay vidya bhool jayega!'\n\n"
-            "Comment mein likh: Kya us waqt Karna ki koi galti thi? Haan ya Nahi? 👇\n\n"
-            "#Karna #KarnaGalatNahiTha #Mahabharat #HindiShorts #EmotionalStory #Mythology"
+            "2️⃣ Ek zehreela keeda unka maans cheer raha tha — par Karna hile tak nahi\n"
+            "3️⃣ Khoon dekh kar guru jaage aur bole: 'Ant samay jab sabse zyada zarurat hogi, vidya bhool jayega!'\n\n"
+            "Apne dil par haath rakh kar bata: Kya us din Karna ki koi galti thi? Haan ya Nahi? 👇\n\n"
+            "#Karna #KarnaGalatNahiTha #Mahabharat #HinglishShorts #ViralShorts #EmotionalStory #SuryaputraKarna"
         ),
         "yt_tags": [
             "karna", "parashurama curse karna", "karna galat nahi tha", "mahabharat hindi",
             "hindi shorts", "emotional story", "suryaputra karna", "shorts", "viral shorts",
         ],
         "ig_caption": (
-            "अपनी तकलीफ छुपाकर किसी का भरोसा जीतना... और बदले में सबसे बड़ा श्राप पाना! 💔🏹\n\n"
-            "सूर्यपुत्र कर्ण की जांघ को कीड़ा चीरता रहा, लहू बहता रहा, पर गुरु की नींद न टूटे इसलिए वो हिले तक नहीं।\n"
-            "और जागते ही गुरु ने श्राप दे दिया कि युद्ध के सबसे बड़े समय में वो सब भूल जाएंगे!\n\n"
-            "\"सहनशीलता भी जब जुर्म बन जाए — तो बताइए, क्या कर्ण सच में गलत था?\" 👇\n\n"
-            "अगर आपने भी कभी चुपचाप सब सहा है, तो इसे Save और Share जरूर करें। ❤️‍🩹\n\n.\n.\n"
-            "#Karna #KarnaGalatNahiTha #SuryaputraKarna #Mahabharat #HindiReels #ReelsIndia "
-            "#EmotionalStory #IndianFolklore #Mythology #Sanatan #ExplorePage"
+            "Apni takleef chhupa kar kisi ki seva karna... aur badle mein sabse bada shraap paana! 💔🏹\n\n"
+            "Suryaputra Karna ki jangha ko keeda cheerta raha, khoon behta raha, par guru ki neend na toote "
+            "isliye woh hile tak nahi.\n"
+            "Aur jaagte hi guru ne shraap de diya ki yuddh ke sabse bade waqt mein woh sab bhool jayenge! 🥺\n\n"
+            "\"Jab sab kuch sahi karke bhi zindagi tumhe galat thehra de — kya us din Karna sach mein galat tha?\" 👇\n\n"
+            "Agar tumne bhi kabhi chupchaap apno ke liye dard saha hai, toh ye Reel Save aur Share zaroor karna! ❤️‍🩹\n\n.\n.\n"
+            "#Karna #KarnaGalatNahiTha #SuryaputraKarna #Mahabharat #HindiReels #HinglishReels #ReelsIndia "
+            "#EmotionalStory #IndianFolklore #Mythology #Sanatan #ExplorePage #ViralReels"
         ),
-        "pinned_comment": "Agar aap Karna ki jagah hote toh itne dard mein bhi chup rehte? 👇 Apna jawab likhein!",
+        "pinned_comment": "Agar tum Karna ki jagah hote toh itne dard mein bhi chup rehte? Haan ya Nahi? 👇",
         "beats": [
             {
                 "beat_id": "b01_trio_hook",
@@ -283,28 +284,28 @@ EPISODE_CATALOG: List[Dict[str, Any]] = [
             "True loyalty over power: Krishna offered Karna the entire throne and Pandava "
             "brotherhood, yet Karna refused to betray his only loyal friend Duryodhana."
         ),
-        "yt_title": "Krishna Ne Poora Rajya Offer Kiya, Phir Bhi Karna Ne Mana Kyun Kiya? 🤯🔥 #shorts #karna",
+        "yt_title": "Krishna Ne Poora Rajya Diya, Phir Bhi Karna Ne Mana Kyun Kiya? 🤯🔥 #shorts #karna",
         "yt_desc": (
-            "Bhai, agar tere samne ek taraf poori duniya ki power ho aur doosri taraf tera ek friend "
-            "jisne tere bure waqt mein sath diya — tu kya chunega? 🤔\n\n"
+            "Bhai, agar tere saamne ek taraf poori duniya ki power ho aur doosri taraf tera ek dost "
+            "jisne tere bure waqt mein saath diya — tu kya chunega? 🤔💔\n\n"
             "Kurukshetra yuddh se pehle Bhagwan Krishna khud Karna ke paas gaye:\n"
-            "1️⃣ 'Tu Kunti ka bada beta hai — 5 Pandav tere charan chhuyenge, tu Raja banega'\n"
-            "2️⃣ Karna muskuraye aur bole: 'Jisne mujhe bhari sabha mein izzat di, use maut ke dar se kaise chhod du?'\n\n"
-            "Aisi dosti aaj ke time mein milti hai kya? Comment mein batao! 👇\n\n"
-            "#Karna #Krishna #Mahabharat #Dosti #Loyalty #HindiShorts #SuryaputraKarna #ViralShorts"
+            "1️⃣ 'Tu Kunti ka bada beta hai — 5 Pandav tere charan chhuyenge, poora rajya tera hoga'\n"
+            "2️⃣ Karna muskuraye aur bole: 'Jisne bhari sabha mein mujhe izzat di, use haar dekh kar kaise chhod du?'\n\n"
+            "Aisi dosti aaj ke time mein milti hai kya? Apne best friend ke liye comment mein likh! 👇\n\n"
+            "#Karna #Krishna #Mahabharat #Dosti #Loyalty #HinglishShorts #SuryaputraKarna #ViralShorts"
         ),
         "yt_tags": [
             "krishna karna samvad", "karna loyalty", "karna duryodhana friendship", "mahabharat shorts",
             "krishna offer to karna", "karna galat nahi tha", "hindi shorts", "shorts",
         ],
         "ig_caption": (
-            "जब भगवान कृष्ण ने खुद आकर कर्ण को पूरा सिंहासन दिया... और कर्ण ने सिर्फ़ एक दोस्त के लिए ठुकरा दिया! 👑💔\n\n"
-            "माँ कुंती का सच जानकर भी कर्ण ने दुर्योधन का साथ नहीं छोड़ा।\n"
-            "क्योंकि बुरे वक़्त में जिसने हाथ थामा हो, अच्छे वक़्त के लालच में उसे छोड़ा नहीं जाता!\n\n"
-            "\"सिंहासन मिल रहा था, फिर भी दोस्ती चुनी — ऐसे दोस्त आज कहाँ मिलते हैं?\" 👇\n\n"
-            "अपने सबसे सच्चे दोस्त को Tag करें या ये वीडियो Save करें! ❤️‍🔥\n\n.\n.\n"
+            "Jab Bhagwan Krishna ne khud aakar Karna ko poora singhasan diya... aur Karna ne sirf ek dost ke liye thukra diya! 👑💔\n\n"
+            "Maa Kunti ka sach jaan kar bhi Karna ne Duryodhana ka saath nahi chhoda.\n"
+            "Kyunki bure waqt mein jisne haath thama ho, acche waqt ke lalach mein use chhoda nahi jaata! 🔥\n\n"
+            "\"Power aur rajya mil raha tha, phir bhi dosti chuni — aise dost aaj kahan milte hain?\" 👇\n\n"
+            "Apne us ek sacche dost ko Tag karo ya ye Reel Save kar lo! ❤️‍🔥\n\n.\n.\n"
             "#Karna #Krishna #Duryodhana #Loyalty #Friendship #Mahabharat #SuryaputraKarna "
-            "#HindiReels #ReelsIndia #IndianFolklore #Sanatan #ExplorePage"
+            "#HindiReels #HinglishReels #ReelsIndia #IndianFolklore #Sanatan #ExplorePage #ViralReels"
         ),
         "pinned_comment": "Power chahiye ya ek saccha dost? Karna ki jagah aap kya chunte? 👇",
         "beats": [
@@ -553,13 +554,13 @@ EPISODE_CATALOG: List[Dict[str, Any]] = [
             "mahabharat hindi", "karna galat nahi tha", "shorts", "viral shorts",
         ],
         "ig_caption": (
-            "छल से कवच-कुण्डल लेने आए थे देवराज इंद्र... पर दान लेने के बाद खुद इंद्र की आँखें भर आईं! 😭🏹\n\n"
-            "सूर्यपुत्र कर्ण को पहले से पता था कि ये साधु के वेश में इंद्र हैं और उनकी जान जाने वाली है।\n"
-            "फिर भी वचन न टूटे, इसलिए खंजर से अपना ही कवच शरीर से अलग कर दिया!\n\n"
-            "\"छल जीत गया, पर दानवीर कर्ण के सामने स्वर्ग का राजा भी झुक गया!\" 👇\n\n"
-            "कमेंट में लिखें 🙏 जय दानवीर कर्ण, और इस अनकही कथा को शेयर करें! ❤️‍🩹\n\n.\n.\n"
+            "Chhal se Kavach-Kundal lene aaye the Devraj Indra... par daan lene ke baad khud Indra ki aankhein bhar aayin! 😭🏹\n\n"
+            "Suryaputra Karna ko pehle se pata tha ki sadhu ke bhes mein Indra hain aur unki jaan jaane wali hai.\n"
+            "Phir bhi vachan na toote, isliye khanjar se apna hi kavach sharir se alag kar diya! 💔\n\n"
+            "\"Chhal jeet gaya, par Daanveer Karna ke saamne swarg ka raja bhi jhuk gaya!\" 👇\n\n"
+            "Comment mein likho 🙏 Jai Daanveer Karna, aur is story ko Share zaroor karo! ❤️‍🩹\n\n.\n.\n"
             "#Karna #DaanveerKarna #KavachKundal #Indra #Mahabharat #SuryaputraKarna "
-            "#HindiReels #ReelsIndia #IndianFolklore #Mythology #Sanatan #ExplorePage"
+            "#HindiReels #HinglishReels #ReelsIndia #IndianFolklore #Mythology #Sanatan #ExplorePage"
         ),
         "pinned_comment": "Agar aap ko pata ho ki koi dhokhe se aapki sabse badi taqat maang raha hai, toh kya aap dete? 👇",
         "beats": [
@@ -810,13 +811,13 @@ EPISODE_CATALOG: List[Dict[str, Any]] = [
             "karna galat nahi tha", "krishna karna final", "hindi shorts", "viral shorts",
         ],
         "ig_caption": (
-            "न कवच था, न कुण्डल, न हाथ में धनुष... रथ का पहिया भी धरती में धँसा था! 🛞💔\n\n"
-            "फिर भी अर्जुन का गांडीव काँप रहा था — क्योंकि सामने वो योद्धा था जिसे कोई बराबरी से हरा नहीं सका!\n"
-            "जब नियम टूट गए, तब जाकर सूर्यपुत्र कर्ण को धरती छोड़नी पड़ी।\n\n"
-            "\"नियति ने कर्ण को हराया था, किसी योद्धा की तलवार ने नहीं!\" 👇\n\n"
-            "अगर आप भी सूर्यपुत्र कर्ण को महाभारत का असली नायक मानते हैं, तो इसे Share ज़रूर करें! ❤️‍🩹\n\n.\n.\n"
+            "Na kavach tha, na kundal, na haath mein dhanush... rath ka pahiya bhi dharti mein dhasa tha! 🛞💔\n\n"
+            "Phir bhi Arjun ka Gandiva kaanp raha tha — kyunki saamne woh yoddha tha jise koi barabari se hara nahi saka!\n"
+            "Jab niyam toot gaye, tab jaakar Suryaputra Karna ko dharti chhodni padi.\n\n"
+            "\"Niyati ne Karna ko haraya tha, kisi yoddha ki talwar ne nahi!\" 👇\n\n"
+            "Agar aap bhi Karna ko Mahabharat ka asli hero maante ho, toh ye Reel Share aur Save zaroor karo! ❤️‍🩹\n\n.\n.\n"
             "#Karna #Kurukshetra #Mahabharat #Krishna #SuryaputraKarna #KarnaGalatNahiTha "
-            "#HindiReels #ReelsIndia #IndianFolklore #Mythology #Sanatan #ExplorePage"
+            "#HindiReels #HinglishReels #ReelsIndia #IndianFolklore #Mythology #Sanatan #ExplorePage"
         ),
         "pinned_comment": "Kya barabari ke yuddh mein koi Karna ko hara sakta tha? Haan ya Nahi? 👇",
         "beats": [
@@ -1141,10 +1142,10 @@ Core Emotional Thesis: {topic_seed['thesis']}
 Recent Channel Viral Learning: top winning pillar is '{top_pillar}'. {best_hook_note}
 
 Return STRICT JSON only with keys:
-- yt_title: Hinglish viral Shorts title under 92 chars (must include #shorts)
-- yt_desc: Hinglish high-retention YouTube Shorts description (4-6 short punchy lines + 1 debate question + hashtags)
+- yt_title: Viral Hinglish Shorts title under 92 chars with curiosity hook + emoji (must include #shorts)
+- yt_desc: High-retention Hinglish YouTube Shorts description (4-6 punchy relatable lines in Roman Hinglish + 1 debate A/B question + hashtags)
 - yt_tags: list of 10-12 lowercase search tags
-- ig_caption: Hindi emotional Instagram Reel caption with relatable middle-class/friendship hook + debate question + 10 hashtags
+- ig_caption: Viral Hinglish (Roman script Hindi-English mix, NOT Devanagari!) Instagram Reel caption with relatable middle-class/friendship/unfair-system hook + debate question + Save/Share CTA + 10 hashtags
 - pinned_comment: 1 sharp debate comment in Hinglish{beats_section}
 
 Keep everything authentic, respectful, emotionally relatable, and free of cringe clickbait."""
