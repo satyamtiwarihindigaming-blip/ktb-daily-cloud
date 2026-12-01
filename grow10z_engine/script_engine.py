@@ -1,0 +1,469 @@
+"""High-Consumption Dual-Pillar Script & 2026 SMO/SEO Engine for Grow10z.
+
+Alternates cleanly between two complementary high-intent youth growth pillars:
+  - Slot 1 (10:00 AM IST) `ai_hacks`: Free AI Tools, Secret Websites & Smart Hacks (Save + Comment Engine)
+  - Slot 2 (07:00 PM IST) `dark_psychology`: Dark Psychology, Respect & Harsh Life Truths (DM Share + Loop Engine)
+
+All scripts target 22-30s runtime (~62-78 words), 0-2.5s scroll-stopper hooks,
+3 rapid numbered points, crisp Roman Hinglish kinetic captions + clean Devanagari/Hindi
+spoken prompts for natural Indian delivery, and an engineered seamless loop.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+from typing import Any, Dict, List
+import urllib.request
+
+
+# Strictly mapped to our verified packed cinema assets in assets/backdrops/
+AVAILABLE_BACKDROPS: List[str] = [
+    "psych_01_neon_rain",
+    "psych_02_chess_king",
+    "psych_04_midnight_desk",
+    "psych_05_hourglass",
+    "tech_01_ai_brain",
+    "cyber_grid_dark",
+    "cyber_pulse_gold",
+]
+
+
+CURATED_EPISODES: List[Dict[str, Any]] = [
+    # ---------- SLOT 1: AI HACKS (SAVE & FOLLOW ENGINE) ----------
+    {
+        "episode_id": "v2_ai_001_3_free_ai_websites",
+        "slot": "ai_hacks",
+        "hook_badge": "3 FREE AI WEBSITES 🔥",
+        "cover_headline": "3 FREE AI TOOLS",
+        "cover_sub": "KAAM 10X FAST ⚡",
+        "cover_backdrop": "tech_01_ai_brain",
+        "yt_title": "3 Free AI Websites Jo Kaam 10x Fast Karengi 🤯 #shorts #aitools",
+        "yt_desc": (
+            "Students aur creators ke liye 3 bilkul free AI tools jo time bacha dengi.\n"
+            "Kaunsi website pehle try karoge — 1, 2 ya 3? Comment mein batao! 👇\n\n"
+            "#shorts #aitools #grow10z"
+        ),
+        "yt_tags": ["free ai tools", "ai websites hindi", "productivity hacks", "grow10z", "shorts", "tech hinglish"],
+        "ig_caption": (
+            "Ye 3 FREE AI websites tumhare 4 ghante ka kaam 10 minute mein khatam kar dengi! ⚡🤯\n\n"
+            "Naam bhool jao usse pehle Save kar lo, aur apne us dost ko DM bhejo jo abhi tak sab manually karta hai! 👇\n\n"
+            "#aitools #techindia #productivity #grow10z"
+        ),
+        "pinned_comment": "Inme se kaunsa tool pehle try karoge — Gamma, NotebookLM ya Perplexity? 👇",
+        "beats": [
+            {
+                "beat_id": "b1_hook",
+                "badge": "",
+                "backdrop": "tech_01_ai_brain",
+                "crop_mode": "center",
+                "spoken_text": "रुको! ये तीन फ्री एआई वेबसाइट्स तुम्हारा चार घंटे का काम दस मिनट में कर देंगी।",
+                "caption_text": "RUKO! YE 3 FREE AI WEBSITES 4 GHANTE KA KAAM 10 MIN MEIN KARENGI",
+                "highlight_words": ["3", "FREE", "AI", "10", "MIN"],
+                "sfx": "boom_riser",
+            },
+            {
+                "beat_id": "b2_pt1",
+                "badge": "01 • PERPLEXITY",
+                "backdrop": "cyber_grid_dark",
+                "crop_mode": "macro_center",
+                "spoken_text": "पहली, परप्लेक्सिटी एआई। गूगल पर दस लिंक खोलना बंद करो, यहाँ सीधा सोर्स के साथ असली जवाब मिलता है।",
+                "caption_text": "01 PERPLEXITY AI: GOOGLE CHHODO, SEEDHA SOURCE KE SAATH EXACT ANSWER PAO",
+                "highlight_words": ["01", "PERPLEXITY", "EXACT"],
+                "sfx": "pop",
+            },
+            {
+                "beat_id": "b3_pt2",
+                "badge": "02 • GAMMA APP",
+                "backdrop": "psych_04_midnight_desk",
+                "crop_mode": "macro_top",
+                "spoken_text": "दूसरी, गामा डॉट ऐप। सिर्फ एक टॉपिक लिखो और तीस सेकंड में पूरी प्रोफेशनल पीपीटी तैयार।",
+                "caption_text": "02 GAMMA.APP: SIRF TOPIC LIKHO AUR 30 SECOND MEIN PRO PPT READY",
+                "highlight_words": ["02", "GAMMA.APP", "30", "SECOND", "PPT"],
+                "sfx": "whoosh_pop",
+            },
+            {
+                "beat_id": "b4_pt3",
+                "badge": "03 • NOTEBOOK LM",
+                "backdrop": "tech_01_ai_brain",
+                "crop_mode": "macro_center",
+                "spoken_text": "तीसरी, नोटबुक एलएम। सौ पेज की पीडीएफ डालो और ये तुरंत उसका आसान समरी पॉडकास्ट बना देगी।",
+                "caption_text": "03 NOTEBOOK LM: 100 PAGE PDF DAALO AUR INSTANT SUMMARY AUDIO PAO",
+                "highlight_words": ["03", "NOTEBOOK", "100", "PAGE", "SUMMARY"],
+                "sfx": "impact_pop",
+            },
+            {
+                "beat_id": "b5_loop",
+                "badge": "SAVE BEFORE GONE 👇",
+                "backdrop": "cyber_pulse_gold",
+                "crop_mode": "center",
+                "spoken_text": "नाम भूलने से पहले अभी सेव कर लो, वरना फिर कहोगे...",
+                "caption_text": "ABHI SAVE KAR LO WARNA PHIR KAHOGE...",
+                "highlight_words": ["SAVE", "KAR", "LO"],
+                "sfx": "whoosh",
+            },
+        ],
+    },
+    # ---------- SLOT 2: DARK PSYCHOLOGY (DM SHARE & LOOP ENGINE) ----------
+    {
+        "episode_id": "v2_psych_001_silence_power",
+        "slot": "dark_psychology",
+        "hook_badge": "DARK PSYCHOLOGY 🧠",
+        "cover_headline": "CHUP REHNE",
+        "cover_sub": "KI ASLI POWER ⚡",
+        "cover_backdrop": "psych_02_chess_king",
+        "yt_title": "Chup Rehne Walon Se Log Darte Kyun Hain? 🧠 #shorts #psychology",
+        "yt_desc": (
+            "Har jagah safai dena band karo — jab aap chup rehna seekh lete ho, poora game palat jaata hai.\n"
+            "Tum zyadatar chup rehte ho ya turant react karte ho? 👇\n\n"
+            "#shorts #darkpsychology #mindset"
+        ),
+        "yt_tags": ["dark psychology hindi", "power of silence", "respect psychology", "mindset hinglish", "grow10z", "shorts"],
+        "ig_caption": (
+            "Har baat par safai dena band karo — chup rehne ki power jis din samajh gaye, log khud izzat denge! 🧠♟️\n\n"
+            "Apne us 1 dost ko DM bhejo jo har kisi ko justify karta rehta hai, aur baad ke liye Save kar lo! 👇\n\n"
+            "#darkpsychology #mindsetindia #hinglishreels #grow10z"
+        ),
+        "pinned_comment": "Aap gusse mein chup rehte ho ya turant bol dete ho? Sach sach batao! 👇",
+        "beats": [
+            {
+                "beat_id": "b1_hook",
+                "badge": "",
+                "backdrop": "psych_01_neon_rain",
+                "crop_mode": "macro_top",
+                "spoken_text": "जो लोग हर किसी को हर बात पर सफाई देते हैं, लोग उनकी इज्जत करना बंद कर देते हैं।",
+                "caption_text": "JO HAR BAAT PAR SAFAI DETE HAIN, LOG UNKI IZZAT BAND KAR DETE HAIN",
+                "highlight_words": ["SAFAI", "IZZAT", "BAND"],
+                "sfx": "boom_riser",
+            },
+            {
+                "beat_id": "b2_pt1",
+                "badge": "01 • SCARCITY RULE",
+                "backdrop": "psych_02_chess_king",
+                "crop_mode": "center",
+                "spoken_text": "पहला नियम, कम बोलो। जब तुम्हारे शब्द कीमती होंगे, तो लोग तुम्हारी खामोशी से भी डरेंगे।",
+                "caption_text": "01 KAM BOLO: JAB SHABD KEEMTI HONGE, LOG KHAMOSHI SE BHI DARENGE",
+                "highlight_words": ["01", "KAM", "BOLO", "KHAMOSHI"],
+                "sfx": "pop",
+            },
+            {
+                "beat_id": "b3_pt2",
+                "badge": "02 • ZERO REACTION",
+                "backdrop": "psych_05_hourglass",
+                "crop_mode": "macro_center",
+                "spoken_text": "दूसरा नियम, उकसाने पर रिएक्ट मत करो। जो तुम्हें कंट्रोल नहीं कर सकता, वो खुद हार जाता है।",
+                "caption_text": "02 ZERO REACTION: JO TUMHEIN CONTROL NA KAR SAKE, WOH KHUD HAAR JAATA HAI",
+                "highlight_words": ["02", "ZERO", "REACTION", "CONTROL"],
+                "sfx": "whoosh_pop",
+            },
+            {
+                "beat_id": "b4_pt3",
+                "badge": "03 • SILENT WORK",
+                "backdrop": "psych_04_midnight_desk",
+                "crop_mode": "center",
+                "spoken_text": "तीसरा नियम, अपने अगले कदम किसी को मत बताओ। रिजल्ट का शोर हमेशा बातों से बड़ा होता है।",
+                "caption_text": "03 NEXT MOVE HIDE RAKHO: RESULT KA SHOR HAMESHA BAATON SE BADA HOTA HAI",
+                "highlight_words": ["03", "RESULT", "SHOR", "BADA"],
+                "sfx": "impact_pop",
+            },
+            {
+                "beat_id": "b5_loop",
+                "badge": "SEND TO YOUR BRO 👇",
+                "backdrop": "psych_02_chess_king",
+                "crop_mode": "macro_top",
+                "spoken_text": "याद रखना, जो हर किसी के लिए उपलब्ध रहते हैं...",
+                "caption_text": "YAAD RAKHNA, JO HAR KISI KE LIYE AVAILABLE REHTE HAIN...",
+                "highlight_words": ["YAAD", "RAKHNA", "AVAILABLE"],
+                "sfx": "whoosh",
+            },
+        ],
+    },
+    # ---------- SLOT 1: AI HACKS #2 ----------
+    {
+        "episode_id": "v2_ai_002_chatgpt_prompt_hack",
+        "slot": "ai_hacks",
+        "hook_badge": "CHATGPT SECRET ⚡",
+        "cover_headline": "99% GALAT PROMPT",
+        "cover_sub": "YE 1 TRICK DEKHO 🧠",
+        "cover_backdrop": "cyber_pulse_gold",
+        "yt_title": "99% Log ChatGPT Galat Use Karte Hain 🤯 #shorts #chatgpt",
+        "yt_desc": (
+            "ChatGPT se robot jaisa nahi, top 1% expert jaisa jawab lene ka 1 simple formula.\n"
+            "Try karke dekhna — farq turant dikhega! 👇\n\n"
+            "#shorts #chatgpt #aitools"
+        ),
+        "yt_tags": ["chatgpt prompt hack", "ai prompts hindi", "grow10z", "shorts", "chatgpt tricks"],
+        "ig_caption": (
+            "99% log ChatGPT se boring jawab paate hain kyunki unko ye 1 Role-Context formula nahi pata! 🤖⚡\n\n"
+            "Is Reel ko Save kar lo aur apne dost ko DM karo jo har kaam AI se karwata hai! 👇\n\n"
+            "#chatgpt #aiprompts #techindia #grow10z"
+        ),
+        "pinned_comment": "Aap ChatGPT kis kaam ke liye sabse zyada use karte ho — Study, Coding ya Content? 👇",
+        "beats": [
+            {
+                "beat_id": "b1_hook",
+                "badge": "",
+                "backdrop": "tech_01_ai_brain",
+                "crop_mode": "macro_center",
+                "spoken_text": "निन्यानवे प्रतिशत लोग चैटजीपीटी गलत तरीके से इस्तेमाल करते हैं, इसलिए बोरिंग जवाब मिलता है।",
+                "caption_text": "99% LOG CHATGPT GALAT USE KARTE HAIN, ISLIYE BORING ANSWER MILTA HAI",
+                "highlight_words": ["99%", "CHATGPT", "GALAT", "BORING"],
+                "sfx": "boom_riser",
+            },
+            {
+                "beat_id": "b2_pt1",
+                "badge": "01 • ROLE + EXPERIENCE",
+                "backdrop": "cyber_grid_dark",
+                "crop_mode": "center",
+                "spoken_text": "पहला स्टेप, हमेशा रोल दो। लिखो कि तुम बीस साल के एक्सपर्ट हो और मेरी प्रॉब्लम सॉल्व करो।",
+                "caption_text": "01 ROLE DO: LIKHO 'TUM 20 SAAL KE EXPERT HO' TAB ASLI DIMAAG CHALEGA",
+                "highlight_words": ["01", "ROLE", "20", "EXPERT"],
+                "sfx": "pop",
+            },
+            {
+                "beat_id": "b3_pt2",
+                "badge": "02 • ASK QUESTIONS BACK",
+                "backdrop": "psych_04_midnight_desk",
+                "crop_mode": "center",
+                "spoken_text": "दूसरा स्टेप, आखिर में ये लाइन जोड़ो कि जवाब देने से पहले मुझसे तीन जरूरी सवाल पूछो।",
+                "caption_text": "02 YE LINE JODO: 'JAWAB SE PEHLE MUJHSE 3 CLEAR SAWAL PUCHHO'",
+                "highlight_words": ["02", "3", "CLEAR", "SAWAL"],
+                "sfx": "whoosh_pop",
+            },
+            {
+                "beat_id": "b4_pt3",
+                "badge": "03 • NO FLUFF RULE",
+                "backdrop": "cyber_pulse_gold",
+                "crop_mode": "macro_center",
+                "spoken_text": "तीसरा स्टेप, बोलो कोई किताबी ज्ञान नहीं, सिर्फ रियल एक्शन स्टेप्स दो। रिजल्ट दस गुना बेहतर होगा।",
+                "caption_text": "03 NO FLUFF RULE: SIRF REAL ACTION STEPS MANGO — RESULT 10X BETTER HOGA",
+                "highlight_words": ["03", "ACTION", "10X", "BETTER"],
+                "sfx": "impact_pop",
+            },
+            {
+                "beat_id": "b5_loop",
+                "badge": "SAVE THIS PROMPT 🔥",
+                "backdrop": "tech_01_ai_brain",
+                "crop_mode": "center",
+                "spoken_text": "अभी सेव कर लो, वरना फिर कहोगे कि...",
+                "caption_text": "ABHI SAVE KAR LO, WARNA PHIR KAHOGE...",
+                "highlight_words": ["SAVE", "KAR", "LO"],
+                "sfx": "whoosh",
+            },
+        ],
+    },
+    # ---------- SLOT 2: DARK PSYCHOLOGY #2 ----------
+    {
+        "episode_id": "v2_psych_002_fake_friends_test",
+        "slot": "dark_psychology",
+        "hook_badge": "REALITY CHECK 💔",
+        "cover_headline": "NAQLI DOST",
+        "cover_sub": "AISE PEHCHANO 👀",
+        "cover_backdrop": "psych_01_neon_rain",
+        "yt_title": "Bure Waqt Mein Naqli Dost Kaise Pehchane? 👀 #shorts #psychology",
+        "yt_desc": (
+            "Zindagi sab kuch sikha deti hai jab waqt kharab ho — ye 3 signs kabhi jhooth nahi bolte.\n"
+            "Kya aapke saath bhi aisa hua hai? Comment mein likho 👇\n\n"
+            "#shorts #psychology #realitycheck"
+        ),
+        "yt_tags": ["fake friends psychology", "bura waqt status", "hinglish mindset", "grow10z", "shorts"],
+        "ig_caption": (
+            "Accha waqt bheed laata hai, par bura waqt asli chehre dikha deta hai! 💔⚡\n\n"
+            "Ye 3 signs notice karna — aur apne us 1 real dost ko DM bhejo jis par aaj bhi bharosa hai! 👇\n\n"
+            "#darkpsychology #realitycheck #hinglishreels #grow10z"
+        ),
+        "pinned_comment": "Aapko apne bure waqt mein sabse bada sabak kisne diya? 👇",
+        "beats": [
+            {
+                "beat_id": "b1_hook",
+                "badge": "",
+                "backdrop": "psych_05_hourglass",
+                "crop_mode": "center",
+                "spoken_text": "अच्छा वक्त भीड़ लाता है, लेकिन बुरा वक्त सिर्फ एक मिनट में असली चेहरे दिखा देता है।",
+                "caption_text": "ACCHA WAQT BHEED LAATA HAI, PAR BURA WAQT ASLI CHEHRE DIKHA DETA HAI",
+                "highlight_words": ["BHEED", "BURA", "WAQT", "CHEHRE"],
+                "sfx": "boom_riser",
+            },
+            {
+                "beat_id": "b2_pt1",
+                "badge": "01 • ENERGY SHIFT",
+                "backdrop": "psych_01_neon_rain",
+                "crop_mode": "center",
+                "spoken_text": "पहला साइन, जब तुम्हारी जेब खाली हो और अचानक उनके फोन व्यस्त आने लगें, समझ जाओ।",
+                "caption_text": "01 JEB KHALI HOTE HI JINKE CALL BUSY AANE LAGEIN, UNSE DOOR HO JAO",
+                "highlight_words": ["01", "JEB", "KHALI", "BUSY"],
+                "sfx": "pop",
+            },
+            {
+                "beat_id": "b3_pt2",
+                "badge": "02 • SILENT JEALOUSY",
+                "backdrop": "psych_02_chess_king",
+                "crop_mode": "macro_center",
+                "spoken_text": "दूसरा साइन, जो तुम्हारे दुख में तो साथ दिखे पर तुम्हारी छोटी जीत पर मुस्कान खो दे।",
+                "caption_text": "02 JO TUMHARI CHHOTI JEET PAR KHUSH NA HO, WOH KABHI APNA NAHI THA",
+                "highlight_words": ["02", "JEET", "KHUSH", "APNA"],
+                "sfx": "whoosh_pop",
+            },
+            {
+                "beat_id": "b4_pt3",
+                "badge": "03 • PROTECT YOUR CIRCLE",
+                "backdrop": "psych_04_midnight_desk",
+                "crop_mode": "macro_top",
+                "spoken_text": "तीसरा नियम, सौ नकली लोगों से बेहतर है सिर्फ दो लोग जो पीठ पीछे भी तुम्हारे साथ हों।",
+                "caption_text": "03 100 NAQLI LOGON SE BEHTAR HAIN 2 LOG JO PEETH PEECHE BHI SAATH HON",
+                "highlight_words": ["03", "100", "2", "SAATH"],
+                "sfx": "impact_pop",
+            },
+            {
+                "beat_id": "b5_loop",
+                "badge": "TAG YOUR REAL ONE ❤️‍🔥",
+                "backdrop": "psych_01_neon_rain",
+                "crop_mode": "macro_top",
+                "spoken_text": "बस एक बात मत भूलना, अक्सर...",
+                "caption_text": "BAS EK BAAT MAT BHOOLNA...",
+                "highlight_words": ["MAT", "BHOOLNA"],
+                "sfx": "whoosh",
+            },
+        ],
+    },
+]
+
+
+DYNAMIC_TOPIC_SEEDS: List[Dict[str, str]] = [
+    {"slot": "ai_hacks", "topic": "3 Hidden Chrome Extensions jo students aur coders ke 2 ghante roz bachati hain"},
+    {"slot": "dark_psychology", "topic": "Overthinking band karne ka 1 psychological switch jab raat ko neend na aaye"},
+    {"slot": "ai_hacks", "topic": "Free AI Resume & Interview hack jo freshers ko shortlist karwa sakta hai"},
+    {"slot": "dark_psychology", "topic": "Log tumhari ijjat tabhi karte hain jab tum 'No' bolna seekh lete ho — 3 rules"},
+    {"slot": "ai_hacks", "topic": "Apni normal photo ko 0 rupaye mein studio luxury portrait banane ki AI trick"},
+    {"slot": "dark_psychology", "topic": "Karna aur middle-class hustler ka dard: jab talent ho par support zero ho"},
+    {"slot": "ai_hacks", "topic": "Coding aur notes seekhne ka 10x fast AI Feynman prompt formula"},
+    {"slot": "dark_psychology", "topic": "Akele rehna seekh lo — 20s mein sabse bada superpower yahi hai"},
+]
+
+
+def _extract_json(text: str) -> Dict[str, Any]:
+    raw = text.strip()
+    m = re.search(r"```(?:json)?\s*(\{.*?\})\s*```", raw, flags=re.S)
+    if m:
+        raw = m.group(1)
+    else:
+        a, b = raw.find("{"), raw.rfind("}")
+        if a != -1 and b > a:
+            raw = raw[a : b + 1]
+    return json.loads(raw)
+
+
+def _generate_gemini_episode(
+    slot: str,
+    topic_hint: str,
+    viral_learnings: Dict[str, Any],
+    episode_id: str,
+    gemini_api_key: str,
+) -> Dict[str, Any] | None:
+    """Use Gemini 2.5 Flash to create a complete 22-30s high-retention Hinglish script."""
+    if not gemini_api_key:
+        return None
+
+    win_note = viral_learnings.get("note", "Keep 0-2.5s opening hook sharp, fast, and personal.")
+    backdrop_list = ", ".join(AVAILABLE_BACKDROPS)
+
+    prompt = f"""You are the Lead Viral Director for 'Grow10z' (India's smartest 10x youth growth channel on IG Reels & YT Shorts).
+Generate a 24-28 second viral Hinglish vertical video script for:
+Slot Pillar: {slot}
+Topic Seed: {topic_hint}
+Analytics Guidance: {win_note}
+
+Rules for MAXIMUM consumption:
+1. Exactly 5 fast beats (`b1_hook`, `b2_pt1`, `b3_pt2`, `b4_pt3`, `b5_loop`).
+2. Total spoken words across all 5 beats MUST be 58-74 words (so at +15% voiceover pace it lands cleanly at 23-29 seconds).
+3. `spoken_text`: Natural Hindi Devanagari (so Indian Hindi TTS pronounces every word flawlessly without robotic glitches).
+4. `caption_text`: Crisp UPPERCASE Roman Hinglish display text (exact same meaning, punchy & easy to scan on mute).
+5. `highlight_words`: 2-4 uppercase words from `caption_text` to glow Gold/Cyan.
+6. `b5_loop` MUST end with `...` flowing seamlessly back into `b1_hook` for >100% rewatch loop!
+7. Choose `backdrop` strictly from: [{backdrop_list}]. Choose `crop_mode` from: ["center", "macro_center", "macro_top"].
+8. Choose `sfx` strictly from: ["boom_riser", "pop", "whoosh_pop", "impact_pop", "whoosh"].
+9. SMO/SEO strict rules:
+   - `yt_title`: under 49 chars, curiosity hook + `#shorts #aitools` or `#shorts #psychology`
+   - `ig_caption`: Line 1 scroll-stopper + DM share/Save CTA + strictly 3-5 hashtags (NO hashtag spam!).
+
+Return STRICT JSON only with keys:
+episode_id, slot, hook_badge, cover_headline (2-3 bold words), cover_sub (2-3 words), cover_backdrop,
+yt_title, yt_desc, yt_tags (list of 6 tags), ig_caption, pinned_comment, beats (list of 5 dicts with beat_id, badge, backdrop, crop_mode, spoken_text, caption_text, highlight_words, sfx)."""
+
+    url = (
+        "https://generativelanguage.googleapis.com/v1beta/models/"
+        f"gemini-2.5-flash:generateContent?key={gemini_api_key}"
+    )
+    body = {
+        "contents": [{"parts": [{"text": prompt}]}],
+        "generationConfig": {"temperature": 0.8, "responseMimeType": "application/json"},
+    }
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(body).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=25) as r:
+            data = json.loads(r.read().decode("utf-8"))
+        text = data["candidates"][0]["content"]["parts"][0]["text"]
+        ep = _extract_json(text)
+        ep["episode_id"] = episode_id
+        ep["slot"] = slot
+        if _validate_episode(ep):
+            return ep
+    except Exception as exc:
+        print(f"[ScriptEngine] Gemini generation fallback ({exc})")
+    return None
+
+
+def _validate_episode(ep: Dict[str, Any]) -> bool:
+    beats = ep.get("beats")
+    if not isinstance(beats, list) or len(beats) != 5:
+        return False
+    total_words = 0
+    for b in beats:
+        if not isinstance(b, dict):
+            return False
+        if not str(b.get("spoken_text", "")).strip() or not str(b.get("caption_text", "")).strip():
+            return False
+        if b.get("backdrop") not in AVAILABLE_BACKDROPS:
+            b["backdrop"] = "tech_01_ai_brain" if ep.get("slot") == "ai_hacks" else "psych_01_neon_rain"
+        if b.get("crop_mode") not in ("center", "macro_center", "macro_top"):
+            b["crop_mode"] = "center"
+        total_words += len(str(b["spoken_text"]).split())
+    return 40 <= total_words <= 95
+
+
+def pick_next_episode(
+    posted_ids: set[str],
+    preferred_slot: str | None = None,
+    viral_learnings: Dict[str, Any] | None = None,
+    gemini_api_key: str = "",
+) -> Dict[str, Any]:
+    """Select next unposted curated episode or dynamically build a fresh Gemini episode."""
+    # Alternate slots naturally based on count if not explicitly specified
+    if not preferred_slot:
+        preferred_slot = "ai_hacks" if len(posted_ids) % 2 == 0 else "dark_psychology"
+
+    for ep in CURATED_EPISODES:
+        if ep["episode_id"] not in posted_ids and ep["slot"] == preferred_slot:
+            return ep
+    for ep in CURATED_EPISODES:
+        if ep["episode_id"] not in posted_ids:
+            return ep
+
+    # Dynamic expansion via Gemini 2.5 Flash
+    idx = len(posted_ids)
+    seed = DYNAMIC_TOPIC_SEEDS[idx % len(DYNAMIC_TOPIC_SEEDS)]
+    ep_id = f"v2_dyn_{idx + 1:03d}_{seed['slot'][:4]}"
+    key = gemini_api_key or os.environ.get("GEMINI_API_KEY", "")
+    ai_ep = _generate_gemini_episode(seed["slot"], seed["topic"], viral_learnings or {}, ep_id, key)
+    if ai_ep:
+        return ai_ep
+
+    # Reliable curated wrap fallback
+    fallback = dict(CURATED_EPISODES[idx % len(CURATED_EPISODES)])
+    fallback["episode_id"] = f"{fallback['episode_id']}_r{idx + 1}"
+    return fallback

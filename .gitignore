@@ -3,4 +3,6 @@ __pycache__/
 .venv/
 ktb_karna_pipeline/work/
 ktb_karna_pipeline/output/
+grow10z_engine/work/
+grow10z_engine/output/
 .DS_Store
