@@ -28,6 +28,7 @@ permissions:
 jobs:
   produce-and-publish:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -39,8 +40,9 @@ jobs:
 
       - name: Install FFmpeg, Skia runtime libs & Bold Fonts
         run: |
-          sudo apt-get update
-          sudo apt-get install -y ffmpeg libglib2.0-0 libegl1 libgl1 libfontconfig1 libfreetype6 fonts-dejavu-core fonts-liberation
+          export DEBIAN_FRONTEND=noninteractive
+          sudo -E apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=20 update
+          sudo -E apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=20 install -y ffmpeg libglib2.0-0 libegl1 libgl1 libfontconfig1 libfreetype6 fonts-dejavu-core fonts-liberation
 
       - name: Install Python dependencies
         run: |
