@@ -8,6 +8,20 @@
       "instagram_ok": true,
       "instagram_url": "https://www.instagram.com/grow10z/reel/DgaRP68NwBr/",
       "published_at": "2026-12-01T15:14:52Z"
+    },
+    {
+      "episode_id": "ep_002_parashuram_curse",
+      "pillar": "injustice",
+      "youtube_id": "3EVKD53tX4c",
+      "youtube_url": "https://youtu.be/3EVKD53tX4c",
+      "instagram_ok": true,
+      "buffer_post": {
+        "id": "6b0f0abd50976ccd507c7dc3",
+        "status": "sent",
+        "externalLink": "https://www.instagram.com/reel/DgakgFLhsqQ/",
+        "error": null
+      },
+      "published_at": "2026-12-01T17:59:23.960181+00:00"
     }
   ]
 }
