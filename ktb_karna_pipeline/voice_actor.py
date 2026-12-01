@@ -16,6 +16,7 @@ import json
 import math
 from pathlib import Path
 import subprocess
+import time
 from typing import Any, Dict, List, Tuple
 import wave
 
@@ -165,34 +166,22 @@ async def _edge_tts_to_mp3(text: str, voice: str, rate: str, pitch: str, out_mp3
     await comm.save(str(out_mp3))
 
 
-def _synthesize_edge_tts(text: str, speaker: str, tmp_dir: Path, beat_id: str) -> np.ndarray:
-    prof = VOICE_PROFILES.get(speaker, VOICE_PROFILES["karna"])
-    mp3_path = tmp_dir / f"_{beat_id}_raw.mp3"
-    wav_path = tmp_dir / f"_{beat_id}_dsp.wav"
-
-    last_err: Exception | None = None
-    for attempt in range(3):
-        try:
-            asyncio.run(
-                _edge_tts_to_mp3(
-                    text,
-                    prof["edge_voice"],
-                    prof["rate"],
-                    prof["pitch"],
-                    mp3_path,
-                )
-            )
-            if mp3_path.is_file() and mp3_path.stat().st_size > 0:
-                break
-        except Exception as exc:
-            last_err = exc
-    else:
-        raise RuntimeError(f"edge_tts failed for beat {beat_id} ({speaker}): {last_err}")
-
-    # Apply subtle broadcast warmth + presence DSP without any cross-engine fallback
-    af = "lowshelf=f=75:g=-12,equalizer=f=130:t=q:w=1.2:g=2.5,equalizer=f=3200:t=q:w=1.5:g=2.0,acompressor=threshold=-18dB:ratio=2.5:attack=15:release=120"
+def _postprocess_mp3_to_wav(mp3_path: Path, wav_path: Path, speaker: str, pitch_factor: float = 1.0) -> np.ndarray:
+    """Apply subtle broadcast warmth + presence DSP without any cross-engine fallback."""
+    filters: List[str] = []
+    if abs(pitch_factor - 1.0) > 0.01:
+        shifted_sr = int(round(SAMPLE_RATE * pitch_factor))
+        tempo_comp = max(0.7, min(1.4, 1.0 / pitch_factor))
+        filters.append(f"asetrate={shifted_sr},aresample={SAMPLE_RATE},atempo={tempo_comp:.3f}")
+    filters.extend([
+        "lowshelf=f=75:g=-12",
+        "equalizer=f=130:t=q:w=1.2:g=2.5",
+        "equalizer=f=3200:t=q:w=1.5:g=2.0",
+        "acompressor=threshold=-18dB:ratio=2.5:attack=15:release=120",
+    ])
     if speaker == "krishna":
-        af += ",aecho=0.8:0.7:28:0.18"
+        filters.append("aecho=0.8:0.7:28:0.18")
+    af = ",".join(filters)
     proc = subprocess.run(
         [
             "ffmpeg",
@@ -216,12 +205,61 @@ def _synthesize_edge_tts(text: str, speaker: str, tmp_dir: Path, beat_id: str) -
         text=True,
     )
     if proc.returncode != 0 or not wav_path.is_file():
-        raise RuntimeError(f"FFmpeg voice DSP failed for {beat_id}: {proc.stderr}")
+        raise RuntimeError(f"FFmpeg voice DSP failed for {mp3_path.name}: {proc.stderr}")
 
     with wave.open(str(wav_path), "rb") as wf:
         raw = wf.readframes(wf.getnframes())
     pcm = np.frombuffer(raw, dtype=np.int16).astype(np.float32) / 32768.0
     return _trim_silence(pcm, SAMPLE_RATE)
+
+
+def _synthesize_edge_tts(text: str, speaker: str, tmp_dir: Path, beat_id: str) -> np.ndarray:
+    prof = VOICE_PROFILES.get(speaker, VOICE_PROFILES["karna"])
+    mp3_path = tmp_dir / f"_{beat_id}_raw.mp3"
+    wav_path = tmp_dir / f"_{beat_id}_dsp.wav"
+
+    last_err: Exception | None = None
+    configs = [
+        (prof["rate"], prof["pitch"]),
+        (prof["rate"], "+0Hz"),
+        ("+0%", "+0Hz"),
+    ]
+    for attempt in range(4):
+        rate, pitch = configs[min(attempt, len(configs) - 1)]
+        try:
+            if attempt > 0:
+                time.sleep(1.5 * attempt)
+            asyncio.run(_edge_tts_to_mp3(text, prof["edge_voice"], rate, pitch, mp3_path))
+            if mp3_path.is_file() and mp3_path.stat().st_size > 0:
+                break
+        except Exception as exc:
+            last_err = exc
+    else:
+        raise RuntimeError(f"edge_tts failed for beat {beat_id} ({speaker}): {last_err}")
+
+    time.sleep(0.35)
+    return _postprocess_mp3_to_wav(mp3_path, wav_path, speaker, pitch_factor=1.0)
+
+
+def _synthesize_gtts(text: str, speaker: str, tmp_dir: Path, beat_id: str) -> np.ndarray:
+    """Synthesize Hindi voice via gTTS + per-speaker pitch shaping (uniform cloud engine)."""
+    from gtts import gTTS
+
+    mp3_path = tmp_dir / f"_{beat_id}_gtts.mp3"
+    wav_path = tmp_dir / f"_{beat_id}_gtts_dsp.wav"
+    tts = gTTS(text=text, lang="hi", tld="co.in", slow=False)
+    tts.save(str(mp3_path))
+    pitch_map = {
+        "host_krish": 1.08,
+        "host_trish": 1.15,
+        "host_baltiboy": 1.12,
+        "karna": 0.90,
+        "drona": 0.84,
+        "duryodhana": 0.88,
+        "indra": 1.03,
+        "krishna": 0.92,
+    }
+    return _postprocess_mp3_to_wav(mp3_path, wav_path, speaker, pitch_factor=pitch_map.get(speaker, 1.0))
 
 
 def _trim_silence(audio: np.ndarray, sr: int, thresh: float = 0.012) -> np.ndarray:
@@ -291,10 +329,13 @@ def synthesize_dialogue(
     test_mode: bool = False,
     use_offline: bool = False,
     deterministic: bool = True,
+    allow_cloud_fallback: bool = False,
 ) -> Dict[str, Any]:
     """Synthesize dialogue WAV per beat, write ``timeline.json`` and ``dialogue_master.wav``.
 
-    Never falls back silently between TTS engines within a run/character (`BR-10`).
+    Never falls back silently mid-reel between TTS engines (`BR-10`). If ``allow_cloud_fallback``
+    is enabled and ``edge_tts`` is blocked on a cloud runner, the entire reel is cleanly restarted
+    from Beat 1 using ``gtts`` uniformly for every speaker.
     """
     sc_p = Path(script_path)
     if not sc_p.is_file():
@@ -320,61 +361,73 @@ def synthesize_dialogue(
     # Sort beats sequentially
     beats_sorted = sorted(beats, key=lambda b: int(b.get("order", 0)))
 
-    entries: List[Dict[str, Any]] = []
-    audio_segments: List[Tuple[float, np.ndarray]] = []
-    cursor_s = 0.0
+    def _synthesize_all_beats(active_engine: str) -> Tuple[List[Dict[str, Any]], List[Tuple[float, np.ndarray]], float]:
+        entries_loc: List[Dict[str, Any]] = []
+        audio_loc: List[Tuple[float, np.ndarray]] = []
+        cursor_s = 0.0
+        for idx, beat in enumerate(beats_sorted):
+            beat_id = str(beat.get("beat_id", f"beat_{idx + 1}"))
+            speaker = str(beat.get("speaker", ""))
+            if speaker not in VALID_SPEAKERS:
+                raise ValueError(f"Invalid speaker {speaker!r} in beat {beat_id!r}")
 
-    for idx, beat in enumerate(beats_sorted):
-        beat_id = str(beat.get("beat_id", f"beat_{idx + 1}"))
-        speaker = str(beat.get("speaker", ""))
-        if speaker not in VALID_SPEAKERS:
-            raise ValueError(f"Invalid speaker {speaker!r} in beat {beat_id!r}")
+            text = str(beat.get("hindi_text", ""))
+            if not text.strip():
+                raise ValueError(f"Empty hindi_text in beat {beat_id!r}")
 
-        text = str(beat.get("hindi_text", ""))
-        if not text.strip():
-            raise ValueError(f"Empty hindi_text in beat {beat_id!r}")
+            pause_s = float(beat.get("target_pause_s", 0.2))
+            if pause_s < 0.0:
+                raise ValueError(f"Negative target_pause_s ({pause_s}) in beat {beat_id!r}")
 
-        pause_s = float(beat.get("target_pause_s", 0.2))
-        if pause_s < 0.0:
-            raise ValueError(f"Negative target_pause_s ({pause_s}) in beat {beat_id!r}")
+            beat_wav = beats_dir / f"{beat_id}.wav"
+            if active_engine == "offline":
+                samples = _synthesize_offline_speech(text, speaker, SAMPLE_RATE)
+            elif active_engine == "gtts":
+                samples = _synthesize_gtts(text, speaker, beats_dir, beat_id)
+            else:
+                samples = _synthesize_edge_tts(text, speaker, beats_dir, beat_id)
 
-        beat_wav = beats_dir / f"{beat_id}.wav"
-        if is_offline:
-            samples = _synthesize_offline_speech(text, speaker, SAMPLE_RATE)
+            _write_pcm16_wav(beat_wav, samples, SAMPLE_RATE)
+            dur_s = round(samples.size / float(SAMPLE_RATE), 4)
+            start_s = round(cursor_s, 4)
+            end_s = round(start_s + dur_s, 4)
+
+            env_30fps, rel_peaks = _extract_env_30fps(samples, SAMPLE_RATE, dur_s)
+            global_peaks = [round(start_s + p, 3) for p in rel_peaks]
+
+            te = TimelineEntry(
+                beat_id=beat_id,
+                speaker=speaker,
+                wav_path=str(beat_wav),
+                start_s=start_s,
+                end_s=end_s,
+                duration_s=dur_s,
+                pause_after_s=round(pause_s, 4),
+                env_30fps=env_30fps,
+                accent_peaks_s=global_peaks,
+                tts_engine=active_engine,
+            ).validate()
+
+            ent_dict = te.to_dict()
+            ent_dict["scene_id"] = str(beat.get("scene_id", "trio_stage"))
+            ent_dict["music_cue"] = str(beat.get("music_cue", "folk_drone"))
+            ent_dict["is_tragic_peak"] = bool(beat.get("is_tragic_peak", False))
+            ent_dict["trio_active"] = bool(beat.get("trio_active", False))
+            entries_loc.append(ent_dict)
+
+            audio_loc.append((start_s, samples))
+            cursor_s = end_s + pause_s
+        return entries_loc, audio_loc, cursor_s
+
+    try:
+        entries, audio_segments, cursor_s = _synthesize_all_beats(engine_name)
+    except Exception as exc:
+        if allow_cloud_fallback and not is_offline:
+            print(f"[VoiceActor] edge_tts unavailable on cloud runner ({exc}); restarting ALL beats uniformly with gTTS...")
+            engine_name = "gtts"
+            entries, audio_segments, cursor_s = _synthesize_all_beats(engine_name)
         else:
-            samples = _synthesize_edge_tts(text, speaker, beats_dir, beat_id)
-
-        _write_pcm16_wav(beat_wav, samples, SAMPLE_RATE)
-        dur_s = round(samples.size / float(SAMPLE_RATE), 4)
-        start_s = round(cursor_s, 4)
-        end_s = round(start_s + dur_s, 4)
-
-        env_30fps, rel_peaks = _extract_env_30fps(samples, SAMPLE_RATE, dur_s)
-        global_peaks = [round(start_s + p, 3) for p in rel_peaks]
-
-        # Construct strictly valid TimelineEntry, plus scene/music metadata for audio engine
-        te = TimelineEntry(
-            beat_id=beat_id,
-            speaker=speaker,
-            wav_path=str(beat_wav),
-            start_s=start_s,
-            end_s=end_s,
-            duration_s=dur_s,
-            pause_after_s=round(pause_s, 4),
-            env_30fps=env_30fps,
-            accent_peaks_s=global_peaks,
-            tts_engine=engine_name,
-        ).validate()
-
-        ent_dict = te.to_dict()
-        ent_dict["scene_id"] = str(beat.get("scene_id", "trio_stage"))
-        ent_dict["music_cue"] = str(beat.get("music_cue", "folk_drone"))
-        ent_dict["is_tragic_peak"] = bool(beat.get("is_tragic_peak", False))
-        ent_dict["trio_active"] = bool(beat.get("trio_active", False))
-        entries.append(ent_dict)
-
-        audio_segments.append((start_s, samples))
-        cursor_s = end_s + pause_s
+            raise
 
     total_dur_s = round(max(cursor_s, 0.1), 4)
     total_samples = max(1, int(round(total_dur_s * SAMPLE_RATE)))

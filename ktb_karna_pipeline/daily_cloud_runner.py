@@ -326,7 +326,7 @@ def run_daily_cycle(
     _save_json(meta_path, pkg["metadata"])
 
     # 3. Voice -> Folk Audio -> Puppet Render -> QA Gate
-    va_res = synthesize_dialogue(script_path, work_dir=work_dir, offline=offline)
+    va_res = synthesize_dialogue(script_path, work_dir=work_dir, offline=offline, allow_cloud_fallback=True)
     fa_res = synthesize_folk_audio(
         va_res["timeline_path"],
         dialogue_wav_path=va_res["dialogue_master_path"],
