@@ -1,0 +1,6 @@
+__pycache__/
+*.py[cod]
+.venv/
+ktb_karna_pipeline/work/
+ktb_karna_pipeline/output/
+.DS_Store

@@ -1,0 +1,78 @@
+"""KTB-style Karna production pipeline ("Karna galat nahi tha").
+
+Lightweight package entrypoint exporting canonical schema contracts, constants,
+and validation helpers without side effects on import.
+"""
+
+from __future__ import annotations
+
+from .schemas import (
+    FORBIDDEN_CAPTION_TOKENS,
+    STORY_SPEAKERS,
+    TARGET_DURATION_RANGE,
+    TARGET_FPS,
+    TARGET_RESOLUTION,
+    TRAGIC_PAUSE_RANGE,
+    TRIO_SPEAKERS,
+    VALID_BROWS,
+    VALID_FACINGS,
+    VALID_MOUTHS,
+    VALID_POSES,
+    VALID_SCENE_IDS,
+    VALID_SPEAKERS,
+    BeatSpeaker,
+    CameraCue,
+    EmotionalBeat,
+    PuppetAction,
+    SceneCue,
+    SchemaValidationError,
+    ScriptBeat,
+    ScriptBible,
+    TimelineEntry,
+    TimelineManifest,
+    VerificationReport,
+    load_script_bible,
+    save_script_bible,
+    validate_beat,
+    validate_script_bible,
+    validate_timeline_entry,
+    validate_timeline_manifest,
+    validate_verification_report,
+)
+
+__version__ = "1.0.0"
+
+__all__ = [
+    "__version__",
+    "BeatSpeaker",
+    "VALID_SPEAKERS",
+    "TRIO_SPEAKERS",
+    "STORY_SPEAKERS",
+    "VALID_SCENE_IDS",
+    "VALID_POSES",
+    "VALID_FACINGS",
+    "VALID_MOUTHS",
+    "VALID_BROWS",
+    "TARGET_FPS",
+    "TARGET_RESOLUTION",
+    "TARGET_DURATION_RANGE",
+    "TRAGIC_PAUSE_RANGE",
+    "FORBIDDEN_CAPTION_TOKENS",
+    "SchemaValidationError",
+    "CameraCue",
+    "PuppetAction",
+    "SceneCue",
+    "EmotionalBeat",
+    "ScriptBeat",
+    "ScriptBible",
+    "TimelineEntry",
+    "TimelineManifest",
+    "VerificationReport",
+    "validate_beat",
+    "validate_script_bible",
+    "validate_timeline_entry",
+    "validate_timeline_manifest",
+    "validate_verification_report",
+    "save_script_bible",
+    "load_script_bible",
+]
