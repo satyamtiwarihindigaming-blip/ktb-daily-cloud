@@ -13,6 +13,7 @@ from typing import Any, Dict, List
 import urllib.request
 
 from .cinema_renderer import render_v2_video
+from .hub_builder import rebuild_hub_html
 from .qa_gate import verify_v2_episode
 from .script_engine import pick_next_episode
 from .voice_sfx_engine import build_audio_and_timeline
@@ -366,6 +367,10 @@ def run_v2_pipeline(
             }
         )
         _save_json(history_path, history_data)
+        try:
+            rebuild_hub_html(history_data, BASE_DIR.parent / "docs")
+        except Exception as hub_exc:
+            print(f"[Hub] Rebuild skipped: {hub_exc}")
         send_telegram_alert(
             f"Grow10z V2 Published!\n"
             f"ID: {ep_id} ({ep['slot']})\n"
