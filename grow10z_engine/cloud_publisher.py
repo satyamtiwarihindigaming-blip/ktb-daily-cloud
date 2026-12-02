@@ -275,6 +275,8 @@ def run_v2_pipeline(
     publish: bool = False,
     offline: bool = False,
     slot: str | None = None,
+    audio_only: bool = False,
+    reuse_audio: bool = False,
     work_dir: Path = DEFAULT_WORK_DIR,
     output_dir: Path = DEFAULT_OUTPUT_DIR,
     history_dir: Path = DEFAULT_HISTORY_DIR,
@@ -291,21 +293,34 @@ def run_v2_pipeline(
     yt_token_env = os.environ.get("YOUTUBE_TOKEN_JSON", "").strip()
     local_token = str(BASE_DIR.parent / "token_satyam.json")
     yt_service = None
-    try:
-        yt_service = _get_youtube_service(
-            token_json_str=yt_token_env or None,
-            token_file=local_token if not yt_token_env else None,
-        )
-    except Exception as exc:
-        print(f"[YouTube] Auth note: {exc}")
+    if publish:
+        try:
+            yt_service = _get_youtube_service(
+                token_json_str=yt_token_env or None,
+                token_file=local_token if not yt_token_env else None,
+            )
+        except Exception as exc:
+            print(f"[YouTube] Auth note: {exc}")
 
     learnings = update_viral_learnings(yt_service, history_data, learnings_path)
-    ep = pick_next_episode(posted_ids, preferred_slot=slot, viral_learnings=learnings)
-    ep_id = ep["episode_id"]
-    print(f"[Grow10z V2] Producing {ep_id} (slot={ep['slot']})")
-    _save_json(work_dir / "current_episode.json", ep)
+    cur_ep_file = work_dir / "current_episode.json"
+    tl_file = work_dir / "timeline_v2.json"
+    master_wav = work_dir / "master_audio.wav"
 
-    audio_res = build_audio_and_timeline(ep, work_dir=work_dir, offline=offline)
+    if reuse_audio and cur_ep_file.is_file() and tl_file.is_file() and master_wav.is_file():
+        ep = _load_json(cur_ep_file, {})
+        ep_id = ep["episode_id"]
+        audio_res = {"timeline": _load_json(tl_file, {}), "master_audio_path": master_wav}
+        print(f"[Grow10z V3] Reusing synthesized audio for {ep_id} (tts={audio_res['timeline'].get('tts_engine')})")
+    else:
+        ep = pick_next_episode(posted_ids, preferred_slot=slot, viral_learnings=learnings)
+        ep_id = ep["episode_id"]
+        print(f"[Grow10z V3] Producing {ep_id} (slot={ep['slot']})")
+        _save_json(cur_ep_file, ep)
+        audio_res = build_audio_and_timeline(ep, work_dir=work_dir, offline=offline)
+        if audio_only:
+            return {"episode_id": ep_id, "slot": ep["slot"], "tts_engine": audio_res["timeline"].get("tts_engine"), "duration_s": audio_res["timeline"].get("total_duration_s")}
+
     out_mp4 = output_dir / f"{ep_id}.mp4"
     out_cover = output_dir / f"{ep_id}_cover.jpg"
     render_res = render_v2_video(
@@ -369,13 +384,21 @@ def run_v2_pipeline(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Grow10z V2 Viral Reels & Shorts Cloud Pipeline")
+    parser = argparse.ArgumentParser(description="Grow10z V3 Viral Reels & Shorts Cloud Pipeline")
     parser.add_argument("--publish", action="store_true")
     parser.add_argument("--offline", action="store_true")
+    parser.add_argument("--audio-only", action="store_true")
+    parser.add_argument("--reuse-audio", action="store_true")
     parser.add_argument("--slot", choices=["ai_hacks", "dark_psychology"], default=None)
     args = parser.parse_args()
 
-    res = run_v2_pipeline(publish=args.publish, offline=args.offline, slot=args.slot)
+    res = run_v2_pipeline(
+        publish=args.publish,
+        offline=args.offline,
+        slot=args.slot,
+        audio_only=args.audio_only,
+        reuse_audio=args.reuse_audio,
+    )
     print(json.dumps(res, indent=2, ensure_ascii=False))
 
 

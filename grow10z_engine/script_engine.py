@@ -31,6 +31,170 @@ AVAILABLE_BACKDROPS: List[str] = [
 
 
 CURATED_EPISODES: List[Dict[str, Any]] = [
+    # ---------- SLOT 1 (V3): AI HACKS — KAL EXAM & 100 PAGE PDF ----------
+    {
+        "episode_id": "v3_ai_001_kal_exam_100page_pdf",
+        "slot": "ai_hacks",
+        "hook_badge": "KAL EXAM HAI?! 😰",
+        "cover_headline": "100 PAGE PDF?",
+        "cover_sub": "2 MIN MEIN PASS ⚡",
+        "cover_visual": "exam_pdf_panic",
+        "cover_backdrop": "tech_01_ai_brain",
+        "yt_title": "Kal Exam Hai & 100 Page PDF Baaki? Yeh AI Trick Try Karo 🤯 #shorts",
+        "yt_desc": (
+            "Kal exam hai aur abhi tak 100 page ki PDF kholi tak nahi? Ye free AI workflow 2 minute mein\n"
+            "Mindmap + Short Notes + Important Questions nikaal deta hai! Direct link chahiye toh comment mein EXAM likho 👇\n\n"
+            "#shorts #examhacks #aitools #grow10z"
+        ),
+        "yt_tags": ["exam hacks ai", "100 page pdf summary ai", "study ai tools hindi", "grow10z", "shorts"],
+        "ig_caption": (
+            "Kal exam hai aur 100 page ki PDF dekh ke dimaag ghoom raha hai? 😰📄\n\n"
+            "Ye reel shayad kal delete ho jaye — kisi ko batana mat 🤫 Direct link aur exact prompt chahiye toh\n"
+            "comment mein 'EXAM' likh do — seedha aapke DM mein aayega! 📩🔥\n\n"
+            "#aitools #examhacks #studentsindia #grow10z"
+        ),
+        "pinned_comment": "Comment mein 'EXAM' likho — direct website link + prompt abhi DM check karo! 📩🤫",
+        "beats": [
+            {
+                "beat_id": "b1_hook",
+                "badge": "KAL EXAM HAI?! 😰",
+                "scene_type": "exam_pdf_panic",
+                "backdrop": "cyber_grid_dark",
+                "crop_mode": "center",
+                "spoken_text": "कल एग्जाम है... सौ पेज की पीडीएफ सामने पड़ी है और कुछ नहीं आता?",
+                "caption_text": "KAL EXAM HAI? 100 PAGE KI PDF HAI AUR KUCH NAHI AATA?",
+                "highlight_words": ["KAL", "EXAM", "100", "PAGE", "KUCH"],
+                "sfx": "slam_drop",
+            },
+            {
+                "beat_id": "b2_pt1",
+                "badge": "01 • DROP 100 PAGE PDF 📄",
+                "scene_type": "pdf_drop_scan",
+                "backdrop": "tech_01_ai_brain",
+                "crop_mode": "center",
+                "spoken_text": "घबराओ मत। इस फ्री एआई टूल में पूरी पीडीएफ डालते ही दो मिनट में सब क्लियर हो जाएगा।",
+                "caption_text": "FREE AI TOOL MEIN PDF DAALTE HI 2 MIN MEIN SAB CLEAR!",
+                "highlight_words": ["FREE", "AI", "PDF", "2", "MIN"],
+                "sfx": "radar_lock",
+            },
+            {
+                "beat_id": "b3_pt2",
+                "badge": "02 • INSTANT MINDMAP 🧠",
+                "scene_type": "mindmap_notes_pop",
+                "backdrop": "cyber_grid_dark",
+                "crop_mode": "center",
+                "spoken_text": "पहले पूरे चैप्टर का फ्लोचार्ट माइंडमैप बनेगा, फिर हर टॉपिक के क्रिस्प शॉर्ट नोट्स तैयार।",
+                "caption_text": "INSTANT FLOWCHART MINDMAP AUR CRISP SHORT NOTES READY!",
+                "highlight_words": ["MINDMAP", "SHORT", "NOTES", "READY"],
+                "sfx": "glitch_riser",
+            },
+            {
+                "beat_id": "b4_pt3",
+                "badge": "03 • MOST EXPECTED Qs ⚡",
+                "scene_type": "expected_qs_highlight",
+                "backdrop": "psych_04_midnight_desk",
+                "crop_mode": "center",
+                "spoken_text": "और लास्ट में सीधे एग्जाम में आने वाले टॉप दस प्रश्न खुद बाहर निकल आएंगे।",
+                "caption_text": "EXAM MEIN AANE WALE TOP 10 QUESTIONS KHUD NIKAL AAYENGE!",
+                "highlight_words": ["TOP", "10", "QUESTIONS"],
+                "sfx": "slam_drop",
+            },
+            {
+                "beat_id": "b5_loop",
+                "badge": "KAL DELETE KAR DUNGA ⚠️",
+                "scene_type": "dm_delete_loop",
+                "dm_keyword": "EXAM",
+                "backdrop": "cyber_pulse_gold",
+                "crop_mode": "center",
+                "spoken_text": "ये रील कल डिलीट कर दूंगा, किसी को बताना मत। लिंक चाहिए? कमेंट करो एग्जाम... सीधा डीएम में!",
+                "caption_text": "KAL DELETE! KISI KO BATANA MAT — COMMENT 'EXAM' FOR DM 📩",
+                "highlight_words": ["DELETE", "COMMENT", "'EXAM'", "DM"],
+                "sfx": "ui_pop",
+            },
+        ],
+    },
+    # ---------- SLOT 2 (V3): DARK PSYCHOLOGY — 3s IGNORE TRAP ----------
+    {
+        "episode_id": "v3_psych_001_ignore_3sec_trap",
+        "slot": "dark_psychology",
+        "hook_badge": "KOI IGNORE KARE TOH? 👁️",
+        "cover_headline": "IGNORE KARE TOH?",
+        "cover_sub": "3s EGO TRAP ⚡",
+        "cover_visual": "eye_stare_3s",
+        "cover_backdrop": "psych_01_neon_rain",
+        "yt_title": "Koi Ignore Kare Toh Yeh 3-Second Trap Use Karo 👁️🤫 #shorts",
+        "yt_desc": (
+            "Jab koi aapko jaan-boojhkar ignore kare toh safai mat do — Dark Psychology ka ye 3-Second Rule use karo.\n"
+            "Poora secret guide chahiye toh comment mein MIND likho! 👇\n\n"
+            "#shorts #darkpsychology #respect #grow10z"
+        ),
+        "yt_tags": ["dark psychology hindi", "ignore psychology", "3 second rule", "respect hacks", "grow10z", "shorts"],
+        "ig_caption": (
+            "Koi jaan-boojhkar ignore kare toh bheekh mat maango — yeh 3-Second Dark Trap use karo! 👁️⚡\n\n"
+            "Ye reel shayad kal delete kar du, kisi ko batana mat 🤫 Poora Dark Mindset breakdown chahiye toh\n"
+            "comment mein 'MIND' likho — seedha aapke DM mein bhejunga! 📩🔥\n\n"
+            "#darkpsychology #respect #mindsetindia #grow10z"
+        ),
+        "pinned_comment": "Kya kisi ne aapko ignore kiya hai? Comment mein 'MIND' likho — seedha DM check karo! 📩👁️",
+        "beats": [
+            {
+                "beat_id": "b1_hook",
+                "badge": "KOI IGNORE KARE TOH? 👁️",
+                "scene_type": "chat_ignored",
+                "backdrop": "psych_01_neon_rain",
+                "crop_mode": "center",
+                "spoken_text": "कोई तुम्हें जानबूझकर इग्नोर करे... तो भीख मत मांगो। ये तीन सेकंड डार्क ट्रैप आज़माओ।",
+                "caption_text": "KOI IGNORE KARE TOH BHEEKH MAT MAANGO! YE 3s DARK TRAP USE KARO",
+                "highlight_words": ["IGNORE", "BHEEKH", "3S", "DARK", "TRAP"],
+                "sfx": "slam_drop",
+            },
+            {
+                "beat_id": "b2_pt1",
+                "badge": "01 • 3 SECOND STARE 👁️",
+                "scene_type": "eye_stare_3s",
+                "backdrop": "psych_01_neon_rain",
+                "crop_mode": "center",
+                "spoken_text": "नंबर एक: तुरंत जवाब मत दो। पूरे तीन सेकंड चुप रहकर उनकी आंखों में देखो।",
+                "caption_text": "01 TURANT JAWAB MAT DO: 3 SECOND CHUP AUR AANKHON MEIN DEKHO",
+                "highlight_words": ["01", "3", "SECOND", "CHUP", "AANKHON"],
+                "sfx": "radar_lock",
+            },
+            {
+                "beat_id": "b3_pt2",
+                "badge": "02 • OPEN-LOOP TRAP 🧠",
+                "scene_type": "brain_open_loop",
+                "backdrop": "psych_05_hourglass",
+                "crop_mode": "center",
+                "spoken_text": "नंबर दो: छोटा सवाल पूछकर रुक जाओ। अधूरा लूप दिमाग को अंदर से तोड़ देता है।",
+                "caption_text": "02 ADHOORA SAWAAL POOCH KAR RUK JAO — DIMAAG TOOT JAATA HAI",
+                "highlight_words": ["02", "ADHOORA", "DIMAAG", "TOOT"],
+                "sfx": "glitch_riser",
+            },
+            {
+                "beat_id": "b4_pt3",
+                "badge": "03 • POWER SHIFT 👑",
+                "scene_type": "ego_power_scale",
+                "backdrop": "psych_02_chess_king",
+                "crop_mode": "center",
+                "spoken_text": "नंबर तीन: हल्की मुस्कान के साथ तुरंत निकल जाओ। अब सारा कंट्रोल तुम्हारा है।",
+                "caption_text": "03 HALKI MUSKAAN + WALK AWAY — AB SAARA CONTROL TUMHARA HAI",
+                "highlight_words": ["03", "WALK", "AWAY", "CONTROL"],
+                "sfx": "slam_drop",
+            },
+            {
+                "beat_id": "b5_loop",
+                "badge": "KAL DELETE KAR DUNGA ⚠️",
+                "scene_type": "dm_delete_loop",
+                "dm_keyword": "MIND",
+                "backdrop": "psych_02_chess_king",
+                "crop_mode": "center",
+                "spoken_text": "ये रील कल डिलीट कर दूंगा, किसी को बताना मत। पूरा रूल डीएम में चाहिए? कमेंट करो... माइंड!",
+                "caption_text": "KAL DELETE! KISI KO BATANA MAT — COMMENT 'MIND' FOR DM 📩",
+                "highlight_words": ["DELETE", "COMMENT", "'MIND'", "DM"],
+                "sfx": "ui_pop",
+            },
+        ],
+    },
     # ---------- SLOT 1: AI HACKS (SAVE & FOLLOW ENGINE) ----------
     {
         "episode_id": "v2_ai_001_3_free_ai_websites",
@@ -365,31 +529,32 @@ def _generate_gemini_episode(
     if not gemini_api_key:
         return None
 
-    win_note = viral_learnings.get("note", "Keep 0-2.5s opening hook sharp, fast, and personal.")
+    win_note = viral_learnings.get("note", "Keep 0-2.5s relatable crisis hook personal + Comment-DM CTA.")
     backdrop_list = ", ".join(AVAILABLE_BACKDROPS)
+    scene_list = "chat_ignored, eye_stare_3s, brain_open_loop, ego_power_scale, dm_delete_loop, exam_pdf_panic, pdf_drop_scan, mindmap_notes_pop, expected_qs_highlight"
 
-    prompt = f"""You are the Lead Viral Director for 'Grow10z' (India's smartest 10x youth growth channel on IG Reels & YT Shorts).
-Generate a 24-28 second viral Hinglish vertical video script for:
+    prompt = f"""You are the Lead Viral Director for 'Grow10z' (India's sharpest 10x youth growth channel on IG Reels & YT Shorts).
+Generate a 22-27 second viral Hinglish vertical motion-graphics script for:
 Slot Pillar: {slot}
 Topic Seed: {topic_hint}
 Analytics Guidance: {win_note}
 
 Rules for MAXIMUM consumption:
 1. Exactly 5 fast beats (`b1_hook`, `b2_pt1`, `b3_pt2`, `b4_pt3`, `b5_loop`).
-2. Total spoken words across all 5 beats MUST be 58-74 words (so at +15% voiceover pace it lands cleanly at 23-29 seconds).
-3. `spoken_text`: Natural Hindi Devanagari (so Indian Hindi TTS pronounces every word flawlessly without robotic glitches).
+2. Total spoken words across all 5 beats MUST be 56-74 words (~22-27s punchy delivery).
+3. `spoken_text`: Natural Hindi Devanagari so Gemini Audio TTS pronounces Hinglish smoothly without robotic pauses.
 4. `caption_text`: Crisp UPPERCASE Roman Hinglish display text (exact same meaning, punchy & easy to scan on mute).
 5. `highlight_words`: 2-4 uppercase words from `caption_text` to glow Gold/Cyan.
-6. `b5_loop` MUST end with `...` flowing seamlessly back into `b1_hook` for >100% rewatch loop!
-7. Choose `backdrop` strictly from: [{backdrop_list}]. Choose `crop_mode` from: ["center", "macro_center", "macro_top"].
-8. Choose `sfx` strictly from: ["boom_riser", "pop", "whoosh_pop", "impact_pop", "whoosh"].
+6. `b5_loop` MUST be a Secret FOMO + Comment-to-DM trigger ("Ye reel kal delete kar dunga, kisi ko batana mat... Comment karo '<KEYWORD>' seedha DM mein!"). Set `scene_type` on `b5_loop` to `dm_delete_loop` and set `dm_keyword` (1 short word like MIND, PDF, RULE, HACK).
+7. Choose `backdrop` strictly from: [{backdrop_list}]. Choose `scene_type` strictly from: [{scene_list}]. Choose `crop_mode` from: ["center", "macro_center", "macro_top"].
+8. Choose `sfx` strictly from: ["slam_drop", "radar_lock", "glitch_riser", "ui_pop"].
 9. SMO/SEO strict rules:
-   - `yt_title`: under 49 chars, curiosity hook + `#shorts #aitools` or `#shorts #psychology`
-   - `ig_caption`: Line 1 scroll-stopper + DM share/Save CTA + strictly 3-5 hashtags (NO hashtag spam!).
+   - `yt_title`: under 49 chars, curiosity hook + `#shorts`
+   - `ig_caption`: Line 1 scroll-stopper + Comment-DM trigger + strictly 3-5 hashtags.
 
 Return STRICT JSON only with keys:
-episode_id, slot, hook_badge, cover_headline (2-3 bold words), cover_sub (2-3 words), cover_backdrop,
-yt_title, yt_desc, yt_tags (list of 6 tags), ig_caption, pinned_comment, beats (list of 5 dicts with beat_id, badge, backdrop, crop_mode, spoken_text, caption_text, highlight_words, sfx)."""
+episode_id, slot, hook_badge, cover_headline (2-3 bold words), cover_sub (2-3 words), cover_visual, cover_backdrop,
+yt_title, yt_desc, yt_tags (list of 5 tags), ig_caption, pinned_comment, beats (list of 5 dicts with beat_id, badge, scene_type, dm_keyword, backdrop, crop_mode, spoken_text, caption_text, highlight_words, sfx)."""
 
     url = (
         "https://generativelanguage.googleapis.com/v1beta/models/"
@@ -432,6 +597,10 @@ def _validate_episode(ep: Dict[str, Any]) -> bool:
             b["backdrop"] = "tech_01_ai_brain" if ep.get("slot") == "ai_hacks" else "psych_01_neon_rain"
         if b.get("crop_mode") not in ("center", "macro_center", "macro_top"):
             b["crop_mode"] = "center"
+        if not b.get("scene_type"):
+            b["scene_type"] = "dm_delete_loop" if b.get("beat_id") == "b5_loop" else (
+                "mindmap_notes_pop" if ep.get("slot") == "ai_hacks" else "brain_open_loop"
+            )
         total_words += len(str(b["spoken_text"]).split())
     return 40 <= total_words <= 95
 

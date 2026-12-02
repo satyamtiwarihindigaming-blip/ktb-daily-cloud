@@ -1,17 +1,17 @@
-"""High-Retention 1080x1920 30fps Cinema & Kinetic Caption Renderer for Grow10z V2.
+"""Grow10z V3 Motion Graphics, Vector UI & Kinetic Caption Renderer (1080x1920 @ 30fps).
 
-Uses Skia zero-copy N32 surface streaming directly into FFmpeg H.264 High CRF 18:
-- Cinema dark photography backdrops + procedural cyber-grid/pulse plates
-- Sub-2.5s visual shot pacing (2.5D Ken Burns zoom, camera sway, macro crops, flash cuts)
-- Floating golden/cyan bokeh embers + audio-reactive subtle energy bar + dark vignette
-- Glassmorphic top Hook & [01][02][03] callout pills
-- Millisecond-synced Hormozi-style 2-3 word kinetic Hinglish captions
-- Custom 1080x1920 `cover.jpg` with 4:5 grid-safe headline
+Zero static slideshow feel — renders bespoke 1:1 audio-synced Skia vector motion graphics:
+- Animated Phone DM/Chat Cards, "SEEN ✓✓", "Typing..." & Slammed Red "IGNORED ❌" Stamp
+- Hypnotic Illuminated Eye + Precision Focus Reticle + Live 00.00s -> 03.00s Stopwatch
+- Broken Neural Open-Loop Circuit & Climbing Mental Tension Overload Gauge
+- Split "UNKA EGO vs TUMHARI VALUE" Power Shift Bar Chart with Animated Crown Bounce
+- Live Countdown "24H DELETE" Warning + Typing "MIND" -> Grow10z Auto-DM Card Reveal
+- Exam/PDF Workflow Cards (PDF Drop Scan, Mindmap Nodes, Top 10 Expected Questions)
+- Native Twemoji PNG compositing so color emojis never render as missing-glyph boxes
 """
 
 from __future__ import annotations
 
-import json
 import math
 from pathlib import Path
 import subprocess
@@ -23,19 +23,49 @@ import skia
 
 W, H = 1080, 1920
 FPS = 30
-ASSETS_DIR = Path(__file__).resolve().parent / "assets" / "backdrops"
+BASE_DIR = Path(__file__).resolve().parent
+ASSETS_DIR = BASE_DIR / "assets" / "backdrops"
+EMOJI_DIR = BASE_DIR / "assets" / "emojis"
+DP_PATH = BASE_DIR / "assets" / "dp" / "grow10z_dp.png"
+
+EMOJI_CODEPOINTS: Dict[str, str] = {
+    "👁": "1f441",
+    "🔥": "1f525",
+    "🤫": "1f92b",
+    "📩": "1f4e9",
+    "👑": "1f451",
+    "⚠": "26a0",
+    "🧠": "1f9e0",
+    "😰": "1f630",
+    "❌": "274c",
+    "⚡": "26a1",
+    "💬": "1f4ac",
+    "📄": "1f4c4",
+}
+
+
+def _clamp01(x: float) -> float:
+    return 0.0 if x < 0.0 else (1.0 if x > 1.0 else x)
+
+
+def _ease_out_cubic(x: float) -> float:
+    t = _clamp01(x)
+    return 1.0 - (1.0 - t) ** 3
+
+
+def _ease_out_back(x: float, overshoot: float = 1.7) -> float:
+    t = _clamp01(x) - 1.0
+    return 1.0 + (overshoot + 1.0) * (t ** 3) + overshoot * (t ** 2)
 
 
 def _resolve_bold_typeface() -> skia.Typeface:
     candidates = [
-        # Linux / Ubuntu GitHub Actions
-        "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
-        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
-        "/usr/share/fonts/truetype/freefont/FreeSansBold.ttf",
-        # Windows
         r"C:\Windows\Fonts\impact.ttf",
         r"C:\Windows\Fonts\arialbd.ttf",
         r"C:\Windows\Fonts\segoeuib.ttf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+        "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+        "/usr/share/fonts/truetype/freefont/FreeSansBold.ttf",
     ]
     for p in candidates:
         if Path(p).is_file():
@@ -45,118 +75,149 @@ def _resolve_bold_typeface() -> skia.Typeface:
     return skia.Typeface.MakeDefault()
 
 
-def _make_procedural_backdrop(kind: str) -> skia.Image:
-    """Create crisp dark cyber motion-graphics plate on Skia N32 surface."""
-    info = skia.ImageInfo.MakeN32Premul(W, H)
-    surf = skia.Surface.MakeRaster(info)
-    c = surf.getCanvas()
-
-    is_gold = kind == "cyber_pulse_gold"
-    accent = skia.ColorSetRGB(255, 212, 59) if is_gold else skia.ColorSetRGB(0, 229, 255)
-    accent_dim = skia.ColorSetARGB(88, 255, 212, 59) if is_gold else skia.ColorSetARGB(88, 0, 229, 255)
-
-    bg_paint = skia.Paint(
-        Shader=skia.GradientShader.MakeRadial(
-            center=(W * 0.5, H * 0.38),
-            radius=H * 0.55,
-            colors=[
-                skia.ColorSetRGB(58, 44, 16) if is_gold else skia.ColorSetRGB(16, 46, 68),
-                skia.ColorSetRGB(8, 10, 16),
-            ],
-        )
+def _pil_rgba_to_skia_bgra(img: Image.Image, dim: float = 1.0) -> skia.Image:
+    """Convert RGBA PIL image into native little-endian kBGRA_8888 Premul Skia image."""
+    arr_rgba = np.asarray(img.convert("RGBA"), dtype=np.uint8).astype(np.float32)
+    alpha = (arr_rgba[:, :, 3:4] / 255.0) * dim
+    rgb_pm = np.clip(np.round(arr_rgba[:, :, :3] * alpha), 0, 255).astype(np.uint8)
+    arr_bgra = np.empty_like(rgb_pm, shape=(arr_rgba.shape[0], arr_rgba.shape[1], 4))
+    arr_bgra[:, :, 0] = rgb_pm[:, :, 2]
+    arr_bgra[:, :, 1] = rgb_pm[:, :, 1]
+    arr_bgra[:, :, 2] = rgb_pm[:, :, 0]
+    arr_bgra[:, :, 3] = 255 if dim < 1.0 else arr_rgba[:, :, 3].astype(np.uint8)
+    arr_bgra = np.ascontiguousarray(arr_bgra)
+    sk_img = skia.Image.fromarray(
+        arr_bgra,
+        colorType=skia.kBGRA_8888_ColorType,
+        alphaType=skia.kPremul_AlphaType,
     )
-    c.drawRect(skia.Rect.MakeWH(W, H), bg_paint)
-
-    # Perspective cyber grid
-    grid_p = skia.Paint(Color=accent_dim, StrokeWidth=2.4, Style=skia.Paint.kStroke_Style, AntiAlias=True)
-    horizon_y = H * 0.44
-    for i in range(-8, 9):
-        c.drawLine(W * 0.5 + i * 25.0, horizon_y, W * 0.5 + i * 195.0, float(H), grid_p)
-    for j in range(1, 16):
-        y = horizon_y + (j ** 1.65) * 14.0
-        if y <= H:
-            c.drawLine(0.0, y, float(W), y, grid_p)
-
-    # Concentric energy halo
-    for r in (130, 220, 330, 460):
-        hp = skia.Paint(
-            Color=skia.ColorSetARGB(72, skia.ColorGetR(accent), skia.ColorGetG(accent), skia.ColorGetB(accent)),
-            StrokeWidth=3.0,
-            Style=skia.Paint.kStroke_Style,
-            AntiAlias=True,
-        )
-        c.drawCircle(W * 0.5, H * 0.38, float(r), hp)
-
-    return surf.makeImageSnapshot()
+    assert sk_img is not None
+    return sk_img
 
 
-def _load_backdrop_images() -> Dict[str, skia.Image]:
-    """Load packed cinema JPGs + procedural cyber plates into Skia memory cache (native BGRA premul)."""
-    cache: Dict[str, skia.Image] = {}
+def _load_asset_caches(is_tech: bool = False) -> Dict[str, Any]:
+    backdrops: Dict[str, skia.Image] = {}
     if ASSETS_DIR.is_dir():
-        for jpg in ASSETS_DIR.glob("*.jpg"):
-            img = Image.open(jpg).convert("RGBA").resize((W, H), Image.LANCZOS)
-            arr_rgba = np.asarray(img)
-            # Native N32 on little-endian CPU is kBGRA_8888 + kPremul (49x faster Skia blit)
-            arr_bgra = np.ascontiguousarray(arr_rgba[:, :, [2, 1, 0, 3]])
-            sk_img = skia.Image.fromarray(
-                arr_bgra,
-                colorType=skia.kBGRA_8888_ColorType,
-                alphaType=skia.kPremul_AlphaType,
+        # Pre-bake ambient dim + dark grid + edge vignette once on load for zero per-frame blit overhead
+        info = skia.ImageInfo.MakeN32Premul(W, H)
+        surf = skia.Surface.MakeRaster(info)
+        vc = surf.getCanvas()
+        vig = skia.Paint(
+            Shader=skia.GradientShader.MakeRadial(
+                center=(W * 0.5, H * 0.42),
+                radius=H * 0.58,
+                colors=[skia.ColorSetARGB(40, 22, 10, 14) if not is_tech else skia.ColorSetARGB(40, 8, 22, 34), skia.ColorSetARGB(225, 4, 5, 9)],
             )
-            if sk_img is not None:
-                cache[jpg.stem] = sk_img
+        )
+        gp = skia.Paint(Color=skia.ColorSetARGB(42, 255, 212, 59) if not is_tech else skia.ColorSetARGB(42, 0, 229, 255), StrokeWidth=1.8, AntiAlias=True)
+        samp = skia.SamplingOptions(skia.FilterMode.kLinear)
+        for jpg in ASSETS_DIR.glob("*.jpg"):
+            img = Image.open(jpg).resize((W, H), Image.LANCZOS)
+            dimmed = _pil_rgba_to_skia_bgra(img, dim=0.34)
+            vc.clear(skia.ColorSetRGB(6, 7, 12))
+            vc.drawImage(dimmed, 0.0, 0.0, samp)
+            vc.drawRect(skia.Rect.MakeWH(W, H), vig)
+            for gx in range(0, W + 1, 90):
+                vc.drawLine(float(gx), 0.0, float(gx), float(H), gp)
+            for gy in range(0, H + 1, 90):
+                vc.drawLine(0.0, float(gy), float(W), float(gy), gp)
+            backdrops[jpg.stem] = surf.makeImageSnapshot()
 
-    for proc_name in ("cyber_grid_dark", "cyber_pulse_gold"):
-        if proc_name not in cache:
-            cache[proc_name] = _make_procedural_backdrop(proc_name)
-    return cache
+    emojis: Dict[str, skia.Image] = {}
+    if EMOJI_DIR.is_dir():
+        for ch, code in EMOJI_CODEPOINTS.items():
+            p = EMOJI_DIR / f"{code}.png"
+            if p.is_file():
+                emojis[ch] = _pil_rgba_to_skia_bgra(Image.open(p))
 
+    dp_img = None
+    if DP_PATH.is_file():
+        dp_img = _pil_rgba_to_skia_bgra(Image.open(DP_PATH).resize((160, 160), Image.LANCZOS))
 
-def _chunk_caption_words(words: List[Dict[str, Any]], max_words: int = 3, max_chars: int = 16) -> List[Dict[str, Any]]:
-    """Group synced words into bold 2-3 word display chunks."""
-    chunks: List[Dict[str, Any]] = []
-    cur: List[Dict[str, Any]] = []
-    cur_chars = 0
-    for w in words:
-        wlen = len(w["word"])
-        if cur and (len(cur) >= max_words or cur_chars + wlen + 1 > max_chars):
-            chunks.append({
-                "start_s": cur[0]["start_s"],
-                "end_s": cur[-1]["end_s"],
-                "words": cur,
-            })
-            cur = []
-            cur_chars = 0
-        cur.append(w)
-        cur_chars += wlen + (1 if len(cur) > 1 else 0)
-    if cur:
-        chunks.append({
-            "start_s": cur[0]["start_s"],
-            "end_s": cur[-1]["end_s"],
-            "words": cur,
-        })
-    # Extend gaps seamlessly between adjacent chunks inside same video
-    for i in range(len(chunks) - 1):
-        if chunks[i + 1]["start_s"] - chunks[i]["end_s"] < 0.25:
-            chunks[i]["end_s"] = chunks[i + 1]["start_s"]
-    return chunks
+    return {"backdrops": backdrops, "emojis": emojis, "dp": dp_img}
 
 
-def _clean_display_text(text: str, font: skia.Font) -> str:
-    """Strip glyphs unsupported by the active typeface (prevents missing-glyph boxes)."""
+def _tokenize_with_emojis(text: str, font: skia.Font, emojis: Dict[str, skia.Image]) -> List[Tuple[str, str]]:
+    """Split text into ('txt', s) and ('emj', char) tokens while dropping unsupported tofu glyphs."""
     tf = font.getTypeface()
-    if tf is None:
-        return " ".join(text.split())
-    kept: List[str] = []
-    for ch in text:
+    tokens: List[Tuple[str, str]] = []
+    buf: List[str] = []
+    i = 0
+    while i < len(text):
+        ch = text[i]
+        # Skip variation selector-16 / ZWJ
+        if ch in ("\ufe0f", "\u200d"):
+            i += 1
+            continue
+        if ch in emojis:
+            if buf:
+                s = " ".join("".join(buf).split())
+                if s:
+                    tokens.append(("txt", s))
+                buf = []
+            tokens.append(("emj", ch))
+            i += 1
+            continue
         if ch.isspace():
-            kept.append(" ")
-        elif tf.unicharToGlyph(ord(ch)) != 0:
-            kept.append(ch)
+            buf.append(" ")
+        elif tf is None or tf.unicharToGlyph(ord(ch)) != 0:
+            buf.append(ch)
         elif ch == "•":
-            kept.append("|")
-    return " ".join("".join(kept).split())
+            buf.append("|")
+        i += 1
+    if buf:
+        s = " ".join("".join(buf).split())
+        if s:
+            tokens.append(("txt", s))
+    return tokens
+
+
+def _measure_rich_width(tokens: List[Tuple[str, str]], font: skia.Font) -> float:
+    if not tokens:
+        return 0.0
+    emj_sz = font.getSize() * 1.05
+    gap = font.getSize() * 0.25
+    total = 0.0
+    for idx, (kind, val) in enumerate(tokens):
+        if idx > 0:
+            total += gap
+        total += emj_sz if kind == "emj" else font.measureText(val)
+    return total
+
+
+def _draw_rich_centered(
+    canvas: skia.Canvas,
+    text: str,
+    cx: float,
+    baseline_y: float,
+    font: skia.Font,
+    color: int,
+    emojis: Dict[str, skia.Image],
+    stroke_w: float = 0.0,
+) -> None:
+    tokens = _tokenize_with_emojis(text, font, emojis)
+    if not tokens:
+        return
+    tot_w = _measure_rich_width(tokens, font)
+    emj_sz = font.getSize() * 1.05
+    gap = font.getSize() * 0.25
+    cur_x = cx - tot_w * 0.5
+    samp = skia.SamplingOptions(skia.FilterMode.kLinear)
+
+    for idx, (kind, val) in enumerate(tokens):
+        if idx > 0:
+            cur_x += gap
+        if kind == "emj":
+            emj = emojis[val]
+            dst = skia.Rect.MakeXYWH(cur_x, baseline_y - emj_sz * 0.82, emj_sz, emj_sz)
+            canvas.drawImageRect(emj, dst, samp)
+            cur_x += emj_sz
+        else:
+            if stroke_w > 0:
+                _draw_text_with_stroke(canvas, val, cur_x, baseline_y, font, color, stroke_w=stroke_w)
+            else:
+                canvas.drawString(val, cur_x, baseline_y, font, skia.Paint(Color=color, AntiAlias=True))
+            cur_x += font.measureText(val)
 
 
 def _draw_text_with_stroke(
@@ -168,11 +229,16 @@ def _draw_text_with_stroke(
     fill_color: int,
     stroke_w: float = 10.0,
 ) -> None:
-    text = _clean_display_text(text, font)
-    if not text:
+    tf = font.getTypeface()
+    clean = "".join(
+        ch if (ch.isspace() or tf is None or tf.unicharToGlyph(ord(ch)) != 0) else ("|" if ch == "•" else "")
+        for ch in text
+    )
+    clean = " ".join(clean.split())
+    if not clean:
         return
-    shadow = skia.Paint(Color=skia.ColorSetARGB(200, 0, 0, 0), AntiAlias=True)
-    canvas.drawString(text, x + 3.0, y + 6.0, font, shadow)
+    shadow = skia.Paint(Color=skia.ColorSetARGB(210, 0, 0, 0), AntiAlias=True)
+    canvas.drawString(clean, x + 3.0, y + 6.0, font, shadow)
 
     outline = skia.Paint(
         Color=skia.ColorSetRGB(8, 10, 14),
@@ -181,10 +247,8 @@ def _draw_text_with_stroke(
         StrokeJoin=skia.Paint.kRound_Join,
         AntiAlias=True,
     )
-    canvas.drawString(text, x, y, font, outline)
-
-    fill = skia.Paint(Color=fill_color, AntiAlias=True)
-    canvas.drawString(text, x, y, font, fill)
+    canvas.drawString(clean, x, y, font, outline)
+    canvas.drawString(clean, x, y, font, skia.Paint(Color=fill_color, AntiAlias=True))
 
 
 def _draw_pill_badge(
@@ -194,13 +258,15 @@ def _draw_pill_badge(
     cy: float,
     font: skia.Font,
     accent_color: int,
+    emojis: Dict[str, skia.Image],
     scale_anim: float = 1.0,
+    fill_argb: int = skia.ColorSetARGB(225, 14, 16, 26),
 ) -> None:
-    txt = _clean_display_text(label, font)
-    if not txt:
+    tokens = _tokenize_with_emojis(label, font, emojis)
+    if not tokens:
         return
-    tw = font.measureText(txt)
-    pad_x, pad_y = 34.0, 20.0
+    tw = _measure_rich_width(tokens, font)
+    pad_x, pad_y = 36.0, 22.0
     bw = tw + pad_x * 2.0
     bh = font.getSize() + pad_y * 1.4
 
@@ -208,87 +274,401 @@ def _draw_pill_badge(
     canvas.translate(cx, cy)
     canvas.scale(scale_anim, scale_anim)
 
-    rect = skia.Rect.MakeLTRB(-bw * 0.5, -bh * 0.5, bw * 0.5, bh * 0.5)
-    rrect = skia.RRect.MakeRectXY(rect, 22.0, 22.0)
-
-    # Glassmorphic dark fill + accent border
-    bg = skia.Paint(Color=skia.ColorSetARGB(210, 10, 14, 24), AntiAlias=True)
-    canvas.drawRRect(rrect, bg)
-    border = skia.Paint(
-        Color=accent_color,
-        Style=skia.Paint.kStroke_Style,
-        StrokeWidth=3.5,
-        AntiAlias=True,
+    rrect = skia.RRect.MakeRectXY(skia.Rect.MakeLTRB(-bw * 0.5, -bh * 0.5, bw * 0.5, bh * 0.5), 24.0, 24.0)
+    canvas.drawRRect(rrect, skia.Paint(Color=fill_argb, AntiAlias=True))
+    canvas.drawRRect(
+        rrect,
+        skia.Paint(Color=accent_color, Style=skia.Paint.kStroke_Style, StrokeWidth=3.5, AntiAlias=True),
     )
-    canvas.drawRRect(rrect, border)
-
-    tp = skia.Paint(Color=skia.ColorSetRGB(255, 255, 255), AntiAlias=True)
-    canvas.drawString(txt, -tw * 0.5, font.getSize() * 0.36, font, tp)
+    _draw_rich_centered(canvas, label, 0.0, font.getSize() * 0.35, font, skia.ColorSetRGB(255, 255, 255), emojis)
     canvas.restore()
 
 
+def _draw_glass_card(canvas: skia.Canvas, x: float, y: float, w: float, h: float, border_col: int, rad: float = 34.0, alpha_bg: int = 232) -> None:
+    shadow = skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(x + 8, y + 18, w, h), rad, rad)
+    canvas.drawRRect(shadow, skia.Paint(Color=skia.ColorSetARGB(150, 0, 0, 0), AntiAlias=True))
+    rr = skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(x, y, w, h), rad, rad)
+    canvas.drawRRect(rr, skia.Paint(Color=skia.ColorSetARGB(alpha_bg, 14, 17, 26), AntiAlias=True))
+    canvas.drawRRect(rr, skia.Paint(Color=border_col, Style=skia.Paint.kStroke_Style, StrokeWidth=3.5, AntiAlias=True))
+
+
+# ==================== MOTION GRAPHICS SCENES ====================
+
+def _scene_chat_ignored(c: skia.Canvas, bt: float, dur: float, prog: float, fonts: Dict[str, skia.Font], emojis: Dict[str, skia.Image], accent: int) -> None:
+    s = _ease_out_back(bt / 0.35)
+    cw, ch = 820.0, 560.0
+    cx, cy = W * 0.5, H * 0.445
+    c.save()
+    c.translate(cx, cy)
+    c.scale(s, s)
+
+    crimson = skia.ColorSetRGB(255, 59, 88)
+    _draw_glass_card(c, -cw * 0.5, -ch * 0.5, cw, ch, skia.ColorSetARGB(180, 255, 59, 88))
+
+    # Top Phone Header
+    hdr_rect = skia.Rect.MakeXYWH(-cw * 0.5 + 4, -ch * 0.5 + 4, cw - 8, 94)
+    c.drawRect(hdr_rect, skia.Paint(Color=skia.ColorSetARGB(255, 22, 26, 38), AntiAlias=True))
+    pulse_r = 10.0 + 3.0 * math.sin(bt * 8.0)
+    c.drawCircle(-cw * 0.5 + 52, -ch * 0.5 + 51, pulse_r, skia.Paint(Color=crimson, AntiAlias=True))
+    c.drawString("CHAT • ACTIVE NOW", -cw * 0.5 + 84, -ch * 0.5 + 62, fonts["ui_sm"], skia.Paint(Color=skia.ColorSetRGB(220, 225, 235), AntiAlias=True))
+
+    # Sent Blue Message Bubble (appears cleanly at 0.25s)
+    m_scale = _ease_out_back((bt - 0.15) / 0.28)
+    if m_scale > 0.05:
+        c.save()
+        c.translate(45.0, -90.0)
+        c.scale(m_scale, m_scale)
+        b_rr = skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(-240, -48, 490, 96), 28, 28)
+        c.drawRRect(b_rr, skia.Paint(Color=skia.ColorSetRGB(35, 92, 245), AntiAlias=True))
+        c.drawString("Hey, free ho abhi?", -205, 14, fonts["ui_md"], skia.Paint(Color=skia.ColorSetRGB(255, 255, 255), AntiAlias=True))
+        c.restore()
+
+    # SEEN status + crisp vector double checkmark
+    seen_alpha = int(255 * _clamp01((bt - 0.55) / 0.25))
+    if seen_alpha > 0:
+        cyan_a = skia.ColorSetARGB(seen_alpha, 0, 229, 255)
+        c.drawString("SEEN  02:14 AM", 55, -2, fonts["ui_xs"], skia.Paint(Color=cyan_a, AntiAlias=True))
+        tick_p = skia.Paint(Color=cyan_a, Style=skia.Paint.kStroke_Style, StrokeWidth=3.2, StrokeCap=skia.Paint.kRound_Cap, StrokeJoin=skia.Paint.kRound_Join, AntiAlias=True)
+        for dx in (28, 38):
+            tp = skia.Path()
+            tp.moveTo(dx - 8, -10)
+            tp.lineTo(dx - 2, -4)
+            tp.lineTo(dx + 8, -18)
+            c.drawPath(tp, tick_p)
+
+    # Animated Typing... dots between 0.7s and 1.85s that abruptly vanish!
+    if 0.65 <= bt <= 1.85:
+        typ_rr = skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(-cw * 0.5 + 48, 35, 210, 78), 26, 26)
+        c.drawRRect(typ_rr, skia.Paint(Color=skia.ColorSetRGB(38, 43, 56), AntiAlias=True))
+        for k in range(3):
+            dy = -6.0 * abs(math.sin(bt * 9.0 + k * 0.9))
+            c.drawCircle(-cw * 0.5 + 108 + k * 44, 74 + dy, 9.0, skia.Paint(Color=skia.ColorSetRGB(185, 195, 210), AntiAlias=True))
+
+    # Slammed Red "IGNORED ❌" Stamp after 1.75s
+    if bt >= 1.70:
+        st_p = _clamp01((bt - 1.70) / 0.16)
+        st_scale = 2.4 - 1.4 * _ease_out_cubic(st_p)
+        c.save()
+        c.translate(0.0, 125.0)
+        c.rotate(-7.0)
+        c.scale(st_scale, st_scale)
+        st_rr = skia.RRect.MakeRectXY(skia.Rect.MakeLTRB(-240, -58, 240, 58), 18, 18)
+        c.drawRRect(st_rr, skia.Paint(Color=skia.ColorSetARGB(235, 36, 8, 14), AntiAlias=True))
+        c.drawRRect(st_rr, skia.Paint(Color=crimson, Style=skia.Paint.kStroke_Style, StrokeWidth=7.0, AntiAlias=True))
+        _draw_rich_centered(c, "IGNORED ❌", 0.0, 18.0, fonts["ui_lg"], crimson, emojis)
+        c.restore()
+
+    c.restore()
+
+
+def _scene_eye_stare_3s(c: skia.Canvas, bt: float, dur: float, prog: float, fonts: Dict[str, skia.Font], emojis: Dict[str, skia.Image], accent: int) -> None:
+    cx, cy = W * 0.5, H * 0.39
+    crimson = skia.ColorSetRGB(255, 59, 88)
+    gold = skia.ColorSetRGB(255, 212, 59)
+
+    # Outer Radar Crosshair Rings rotating cleanly
+    for rad, spd, col in [(250.0, 18.0, skia.ColorSetARGB(85, 255, 212, 59)), (200.0, -28.0, skia.ColorSetARGB(120, 255, 59, 88))]:
+        c.save()
+        c.translate(cx, cy)
+        c.rotate(bt * spd)
+        p_ring = skia.Paint(Color=col, Style=skia.Paint.kStroke_Style, StrokeWidth=3.0, AntiAlias=True)
+        for seg in range(4):
+            c.drawArc(skia.Rect.MakeLTRB(-rad, -rad, rad, rad), seg * 90 + 12, 66, False, p_ring)
+        c.restore()
+
+    # Illuminated Eye Almond Shape opening cleanly from 0 -> 1
+    open_f = _ease_out_cubic(bt / 0.55)
+    ew = 310.0
+    eh = 150.0 * (0.15 + 0.85 * open_f)
+    eye_path = skia.Path()
+    eye_path.moveTo(cx - ew, cy)
+    eye_path.quadTo(cx, cy - eh * 1.45, cx + ew, cy)
+    eye_path.quadTo(cx, cy + eh * 1.45, cx - ew, cy)
+    eye_path.close()
+
+    c.drawPath(eye_path, skia.Paint(Color=skia.ColorSetARGB(220, 12, 14, 22), AntiAlias=True))
+    c.drawPath(eye_path, skia.Paint(Color=gold, Style=skia.Paint.kStroke_Style, StrokeWidth=6.5, AntiAlias=True))
+
+    # Hypnotic Iris + Locked Crimson Pupil
+    c.drawCircle(cx, cy, 74.0 * open_f, skia.Paint(Color=skia.ColorSetARGB(235, 255, 195, 45), Style=skia.Paint.kStroke_Style, StrokeWidth=6.0, AntiAlias=True))
+    c.drawCircle(cx, cy, 42.0 * open_f, skia.Paint(Color=crimson, AntiAlias=True))
+    c.drawCircle(cx + 12, cy - 12, 12.0 * open_f, skia.Paint(Color=skia.ColorSetRGB(255, 255, 255), AntiAlias=True))
+
+    # Crosshair lock ticks
+    if prog > 0.35:
+        lp = _ease_out_cubic((prog - 0.35) / 0.25)
+        dist = 140.0 - 45.0 * lp
+        tp = skia.Paint(Color=crimson, StrokeWidth=4.5, AntiAlias=True)
+        c.drawLine(cx - dist - 30, cy, cx - dist, cy, tp)
+        c.drawLine(cx + dist, cy, cx + dist + 30, cy, tp)
+        c.drawLine(cx, cy - dist - 30, cx, cy - dist, tp)
+        c.drawLine(cx, cy + dist, cx, cy + dist + 30, tp)
+
+    # Live Digital 3.00s Stopwatch Card below eye
+    sw_w, sw_h = 560.0, 185.0
+    sw_y = H * 0.56
+    _draw_glass_card(c, cx - sw_w * 0.5, sw_y, sw_w, sw_h, gold if prog < 0.72 else crimson, rad=28)
+
+    sec_val = min(3.00, 3.00 * _clamp01(bt / max(1.2, dur * 0.72)))
+    time_txt = f"0{sec_val:.2f}s"
+    col_t = gold if sec_val < 2.99 else crimson
+    tw = fonts["timer"].measureText(time_txt)
+    _draw_text_with_stroke(c, time_txt, cx - tw * 0.5, sw_y + 106, fonts["timer"], col_t, stroke_w=8.0)
+
+    # Progress Bar inside Timer
+    pb_w = sw_w - 80.0
+    c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(cx - pb_w * 0.5, sw_y + 138, pb_w, 16), 8, 8), skia.Paint(Color=skia.ColorSetRGB(35, 40, 52), AntiAlias=True))
+    fill_w = max(16.0, pb_w * (sec_val / 3.0))
+    c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(cx - pb_w * 0.5, sw_y + 138, fill_w, 16), 8, 8), skia.Paint(Color=col_t, AntiAlias=True))
+
+
+def _scene_brain_open_loop(c: skia.Canvas, bt: float, dur: float, prog: float, fonts: Dict[str, skia.Font], emojis: Dict[str, skia.Image], accent: int) -> None:
+    cx, cy = W * 0.5, H * 0.42
+    crimson = skia.ColorSetRGB(255, 59, 88)
+    gold = skia.ColorSetRGB(255, 212, 59)
+
+    cw, ch = 820.0, 560.0
+    s = _ease_out_back(bt / 0.30)
+    c.save()
+    c.translate(cx, cy)
+    c.scale(s, s)
+    _draw_glass_card(c, -cw * 0.5, -ch * 0.5, cw, ch, skia.ColorSetARGB(190, 255, 212, 59))
+
+    # Incomplete Open-Loop Ring (Stops stubbornly at 78%)
+    ring_cx, ring_cy, rad = 0.0, -75.0, 145.0
+    c.drawCircle(ring_cx, ring_cy, rad, skia.Paint(Color=skia.ColorSetARGB(70, 255, 255, 255), Style=skia.Paint.kStroke_Style, StrokeWidth=20.0, AntiAlias=True))
+    sweep = 280.0 * _ease_out_cubic(bt / 1.1)
+    arc_p = skia.Paint(Color=gold if prog < 0.6 else crimson, Style=skia.Paint.kStroke_Style, StrokeWidth=22.0, StrokeCap=skia.Paint.kRound_Cap, AntiAlias=True)
+    c.drawArc(skia.Rect.MakeLTRB(-rad, ring_cy - rad, rad, ring_cy + rad), -60.0, sweep, False, arc_p)
+
+    # Question mark pulsing in center
+    q_s = 1.0 + 0.12 * math.sin(bt * 8.0)
+    c.save()
+    c.translate(0.0, ring_cy + 38.0)
+    c.scale(q_s, q_s)
+    qw = fonts["timer"].measureText("?")
+    _draw_text_with_stroke(c, "?", -qw * 0.5, 0.0, fonts["timer"], crimson, stroke_w=8.0)
+    c.restore()
+
+    # Label + Pressure Bar climbing -> 96% OVERLOAD
+    pct = int(20 + 76 * _ease_out_cubic(bt / max(1.0, dur * 0.78)))
+    lbl = f"UNFINISHED LOOP • TENSION {pct}%"
+    lw = fonts["ui_sm"].measureText(lbl)
+    c.drawString(lbl, -lw * 0.5, 138.0, fonts["ui_sm"], skia.Paint(Color=skia.ColorSetRGB(240, 244, 250), AntiAlias=True))
+
+    shake_x = math.sin(bt * 42.0) * (6.0 if pct > 80 else 0.0)
+    bar_w = 640.0
+    c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(-bar_w * 0.5 + shake_x, 168.0, bar_w, 34), 17, 17), skia.Paint(Color=skia.ColorSetRGB(35, 38, 50), AntiAlias=True))
+    c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(-bar_w * 0.5 + shake_x, 168.0, bar_w * (pct / 100.0), 34), 17, 17), skia.Paint(Color=crimson if pct > 70 else gold, AntiAlias=True))
+    c.restore()
+
+
+def _scene_ego_power_scale(c: skia.Canvas, bt: float, dur: float, prog: float, fonts: Dict[str, skia.Font], emojis: Dict[str, skia.Image], accent: int) -> None:
+    cx, cy = W * 0.5, H * 0.435
+    gold = skia.ColorSetRGB(255, 212, 59)
+    crimson = skia.ColorSetRGB(255, 59, 88)
+    cw, ch = 820.0, 560.0
+    _draw_glass_card(c, cx - cw * 0.5, cy - ch * 0.5, cw, ch, gold)
+
+    shift = _ease_out_cubic(bt / max(1.2, dur * 0.65))
+    left_pct = 0.92 - 0.76 * shift
+    right_pct = 0.22 + 0.78 * shift
+
+    base_y = cy + 188.0
+    max_h = 235.0
+    bw = 190.0
+
+    # Left Bar: UNKA EGO
+    lx = cx - 200.0
+    lh = max_h * left_pct
+    c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(lx - bw * 0.5, base_y - lh, bw, lh), 20, 20), skia.Paint(Color=skia.ColorSetRGB(130, 48, 62), AntiAlias=True))
+    _draw_rich_centered(c, f"{int(left_pct*100)}%", lx, base_y - lh - 18, fonts["ui_md"], crimson, emojis)
+    _draw_rich_centered(c, "UNKA EGO", lx, base_y + 46, fonts["ui_sm"], skia.ColorSetRGB(190, 198, 215), emojis)
+
+    # Right Bar: TUMHARI VALUE
+    rx = cx + 200.0
+    rh = max_h * right_pct
+    c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(rx - bw * 0.5, base_y - rh, bw, rh), 20, 20), skia.Paint(Color=gold, AntiAlias=True))
+    _draw_rich_centered(c, f"{int(right_pct*100)}%", rx, base_y - rh - 18, fonts["ui_md"], gold, emojis)
+    _draw_rich_centered(c, "YOUR VALUE", rx, base_y + 46, fonts["ui_sm"], skia.ColorSetRGB(255, 255, 255), emojis)
+
+    # Crown Pop on Top of Right Bar with clean vertical clearance above %!
+    if shift > 0.65 and "👑" in emojis:
+        cs = _ease_out_back((shift - 0.65) / 0.35)
+        c.save()
+        c.translate(rx, base_y - rh - 115)
+        c.scale(cs, cs)
+        c.drawCircle(0, 0, 50, skia.Paint(Color=skia.ColorSetARGB(70, 255, 212, 59), AntiAlias=True))
+        c.drawImageRect(emojis["👑"], skia.Rect.MakeLTRB(-40, -40, 40, 40), skia.SamplingOptions(skia.FilterMode.kLinear))
+        c.restore()
+
+
+def _scene_dm_delete_loop(c: skia.Canvas, bt: float, dur: float, prog: float, fonts: Dict[str, skia.Font], emojis: Dict[str, skia.Image], accent: int, dp_img: skia.Image | None, kw: str) -> None:
+    cx, cy = W * 0.5, H * 0.44
+    crimson = skia.ColorSetRGB(255, 59, 88)
+    gold = skia.ColorSetRGB(255, 212, 59)
+    cw, ch = 840.0, 570.0
+    s = _ease_out_back(bt / 0.30)
+    c.save()
+    c.translate(cx, cy)
+    c.scale(s, s)
+    _draw_glass_card(c, -cw * 0.5, -ch * 0.5, cw, ch, crimson)
+
+    # Warning Banner
+    ms_rem = max(0, 999 - int(bt * 410) % 1000)
+    sec_rem = max(0, 59 - int(bt * 2) % 60)
+    warn_txt = f"⚠ AUTO-DELETE IN 23:{sec_rem:02d}.{ms_rem:03d}"
+    _draw_rich_centered(c, warn_txt, 0.0, -ch * 0.5 + 64, fonts["ui_sm"], crimson, emojis)
+
+    # Animated Instagram Comment Input Box
+    c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(-345, -175, 690, 96), 24, 24), skia.Paint(Color=skia.ColorSetRGB(26, 30, 44), AntiAlias=True))
+    c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(-345, -175, 690, 96), 24, 24), skia.Paint(Color=skia.ColorSetARGB(140, 255, 255, 255), Style=skia.Paint.kStroke_Style, StrokeWidth=2.5, AntiAlias=True))
+    typed_n = max(1, min(len(kw), int(_clamp01(bt / 1.1) * (len(kw) + 1))))
+    typed_str = f"Comment:  {kw[:typed_n]}" + ("|" if int(bt * 4) % 2 == 0 and bt < 1.3 else "")
+    c.drawString(typed_str, -310, -116, fonts["ui_md"], skia.Paint(Color=gold, AntiAlias=True))
+
+    # Send Pill Button
+    post_col = gold if bt < 1.25 else skia.ColorSetRGB(46, 213, 115)
+    c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(175, -158, 145, 62), 31, 31), skia.Paint(Color=post_col, AntiAlias=True))
+    ptxt = "SENT" if bt >= 1.25 else "POST"
+    pw = fonts["ui_xs"].measureText(ptxt)
+    c.drawString(ptxt, 247.5 - pw * 0.5, -117, fonts["ui_xs"], skia.Paint(Color=skia.ColorSetRGB(10, 12, 18), AntiAlias=True))
+
+    # Animated Arrow + Auto-DM Card popping in after 1.15s
+    dm_p = _ease_out_back((bt - 1.10) / 0.35)
+    if dm_p > 0.05:
+        c.save()
+        c.translate(0.0, 92.0)
+        c.scale(dm_p, dm_p)
+        c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(-345, -110, 690, 220), 28, 28), skia.Paint(Color=skia.ColorSetRGB(24, 28, 42), AntiAlias=True))
+        c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(-345, -110, 690, 220), 28, 28), skia.Paint(Color=gold, Style=skia.Paint.kStroke_Style, StrokeWidth=4.0, AntiAlias=True))
+        if dp_img is not None:
+            c.save()
+            circ = skia.Path()
+            circ.addCircle(-262, -10, 48)
+            c.clipPath(circ, doAntiAlias=True)
+            c.drawImageRect(dp_img, skia.Rect.MakeXYWH(-310, -58, 96, 96), skia.SamplingOptions(skia.FilterMode.kLinear))
+            c.restore()
+        c.drawString("@grow10z • Instant DM", -185, -28, fonts["ui_sm"], skia.Paint(Color=gold, AntiAlias=True))
+        _draw_rich_centered(c, f"Secret {kw} Guide Sent 📩🤫", 54.0, 32.0, fonts["ui_sm"], skia.ColorSetRGB(255, 255, 255), emojis)
+        c.restore()
+
+    c.restore()
+
+
+def _scene_generic_tech_card(c: skia.Canvas, bt: float, dur: float, prog: float, scene_type: str, badge: str, fonts: Dict[str, skia.Font], emojis: Dict[str, skia.Image], accent: int) -> None:
+    cx, cy = W * 0.5, H * 0.435
+    cw, ch = 830.0, 550.0
+    s = _ease_out_back(bt / 0.30)
+    c.save()
+    c.translate(cx, cy)
+    c.scale(s, s)
+    _draw_glass_card(c, -cw * 0.5, -ch * 0.5, cw, ch, accent)
+
+    pct = int(min(100, 100 * _ease_out_cubic(bt / max(1.0, dur * 0.72))))
+    title_map = {
+        "exam_pdf_panic": "100 PAGES PDF • 0% READ 😰",
+        "pdf_drop_scan": f"SCANNING 100 PAGES... {pct}% 📄",
+        "mindmap_notes_pop": "FLOWCHART & SHORT NOTES READY 🧠",
+        "expected_qs_highlight": "TOP 10 EXPECTED QUESTIONS ⚡",
+    }
+    lbl = title_map.get(scene_type, badge or "GROW10Z INSIGHT ⚡")
+    _draw_rich_centered(c, lbl, 0.0, -145.0, fonts["ui_md"], accent, emojis)
+
+    # Progress & Popping Bullet Cards
+    items = ["01 Core Chapter Map", "02 High-Weightage Formulas", "03 Repeated Exam Questions"] if "ai" in scene_type or "pdf" in scene_type or "mindmap" in scene_type or "qs" in scene_type else ["01 Hook Trigger", "02 Mental Shift", "03 DM Breakdown"]
+    for idx, line in enumerate(items):
+        ip = _ease_out_back((bt - idx * 0.38) / 0.32)
+        if ip > 0.05:
+            yy = -45.0 + idx * 96.0
+            c.save()
+            c.translate(0.0, yy)
+            c.scale(ip, ip)
+            c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(-335, -34, 670, 68), 16, 16), skia.Paint(Color=skia.ColorSetRGB(26, 32, 46), AntiAlias=True))
+            c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(-335, -34, 14, 68), 6, 6), skia.Paint(Color=accent, AntiAlias=True))
+            c.drawString(line, -295, 11, fonts["ui_sm"], skia.Paint(Color=skia.ColorSetRGB(245, 248, 255), AntiAlias=True))
+            c.restore()
+
+    c.restore()
+
+
+# ==================== CHROMATIC CAPTIONS ====================
+
+def _chunk_caption_words(words: List[Dict[str, Any]], max_words: int = 3, max_chars: int = 16) -> List[Dict[str, Any]]:
+    chunks: List[Dict[str, Any]] = []
+    cur: List[Dict[str, Any]] = []
+    cur_chars = 0
+    for w in words:
+        if w["word"].strip() in ("—", "-", "|", "+"):
+            continue
+        wlen = len(w["word"])
+        if cur and (len(cur) >= max_words or cur_chars + wlen + 1 > max_chars):
+            chunks.append({"start_s": cur[0]["start_s"], "end_s": cur[-1]["end_s"], "words": cur})
+            cur = []
+            cur_chars = 0
+        cur.append(w)
+        cur_chars += wlen + (1 if len(cur) > 1 else 0)
+    if cur:
+        chunks.append({"start_s": cur[0]["start_s"], "end_s": cur[-1]["end_s"], "words": cur})
+    for i in range(len(chunks) - 1):
+        if chunks[i + 1]["start_s"] - chunks[i]["end_s"] < 0.25:
+            chunks[i]["end_s"] = chunks[i + 1]["start_s"]
+    return chunks
+
+
+# ==================== COVER + FULL RENDER ====================
+
 def render_cover_image(
     episode: Dict[str, Any],
-    backdrops: Dict[str, skia.Image],
-    tf: skia.Typeface,
+    caches: Dict[str, Any],
+    fonts: Dict[str, skia.Font],
     out_cover_path: Path,
 ) -> Path:
-    """Render a crisp 1080x1920 profile-grid-safe cover image (`cover.jpg`)."""
     info = skia.ImageInfo.MakeN32Premul(W, H)
     surf = skia.Surface.MakeRaster(info)
     c = surf.getCanvas()
-    c.clear(skia.ColorSetRGB(7, 9, 14))
+    c.clear(skia.ColorSetRGB(6, 7, 12))
 
-    bd_name = episode.get("cover_backdrop", "tech_01_ai_brain")
-    img = backdrops.get(bd_name) or next(iter(backdrops.values()))
-    samp = skia.SamplingOptions(skia.FilterMode.kLinear, skia.MipmapMode.kLinear)
-
-    c.save()
-    c.translate(W * 0.5, H * 0.5)
-    c.scale(1.06, 1.06)
-    c.drawImage(img, -W * 0.5, -H * 0.5, samp)
-    c.restore()
-
-    # Dark moody center contrast scrim
-    scrim = skia.Paint(
-        Shader=skia.GradientShader.MakeLinear(
-            points=[(0.0, 0.0), (0.0, float(H))],
-            colors=[
-                skia.ColorSetARGB(150, 5, 7, 12),
-                skia.ColorSetARGB(120, 5, 7, 12),
-                skia.ColorSetARGB(210, 5, 7, 12),
-            ],
-            positions=[0.0, 0.45, 1.0],
-        )
-    )
-    c.drawRect(skia.Rect.MakeWH(W, H), scrim)
+    backdrops = caches["backdrops"]
+    emojis = caches["emojis"]
+    bd_name = episode.get("cover_backdrop", "psych_01_neon_rain")
+    img = backdrops.get(bd_name)
+    samp = skia.SamplingOptions(skia.FilterMode.kLinear)
+    if img is not None:
+        c.drawImage(img, 0.0, 0.0, samp)
 
     is_tech = episode.get("slot") == "ai_hacks"
     accent = skia.ColorSetRGB(0, 229, 255) if is_tech else skia.ColorSetRGB(255, 212, 59)
 
-    f_brand = skia.Font(tf, 36.0)
-    _draw_pill_badge(c, "GROW10Z • DAILY 10X", W * 0.5, H * 0.30, f_brand, accent)
+    scrim = skia.Paint(
+        Shader=skia.GradientShader.MakeRadial(
+            center=(W * 0.5, H * 0.45),
+            radius=H * 0.65,
+            colors=[skia.ColorSetARGB(80, 28, 10, 16) if not is_tech else skia.ColorSetARGB(80, 10, 28, 38), skia.ColorSetARGB(238, 5, 6, 10)],
+        )
+    )
+    c.drawRect(skia.Rect.MakeWH(W, H), scrim)
 
-    f_head = skia.Font(tf, 96.0)
-    headline = _clean_display_text(str(episode.get("cover_headline", "SECRET TRICK")).upper(), f_head)
-    hw = f_head.measureText(headline)
-    if hw > W - 100:
-        f_head.setSize(76.0)
-        hw = f_head.measureText(headline)
-    _draw_text_with_stroke(c, headline, (W - hw) * 0.5, H * 0.48, f_head, skia.ColorSetRGB(255, 255, 255), stroke_w=14.0)
+    # Render central vector hero eye/diagram inside cover safe zone
+    if episode.get("cover_visual") == "eye_stare_3s":
+        _scene_eye_stare_3s(c, 1.85, 2.0, 0.85, fonts, emojis, accent)
+    else:
+        _scene_generic_tech_card(c, 1.4, 2.0, 0.75, episode.get("cover_visual", ""), episode.get("hook_badge", ""), fonts, emojis, accent)
 
-    f_sub = skia.Font(tf, 64.0)
-    sub = _clean_display_text(str(episode.get("cover_sub", "SAVE KAR LO")).upper(), f_sub)
-    sw = f_sub.measureText(sub)
-    if sw > W - 120:
-        f_sub.setSize(52.0)
-        sw = f_sub.measureText(sub)
-    _draw_text_with_stroke(c, sub, (W - sw) * 0.5, H * 0.57, f_sub, accent, stroke_w=12.0)
+    _draw_pill_badge(c, str(episode.get("hook_badge", "GROW10Z")), W * 0.5, H * 0.19, fonts["badge"], accent, emojis)
+
+    head = str(episode.get("cover_headline", "IGNORE KARE TOH?")).upper()
+    f_head = skia.Font(fonts["cap"].getTypeface(), 92.0)
+    _draw_rich_centered(c, head, W * 0.5, H * 0.745, f_head, skia.ColorSetRGB(255, 255, 255), emojis, stroke_w=14.0)
+
+    sub = str(episode.get("cover_sub", "3s EGO TRAP ⚡")).upper()
+    f_sub = skia.Font(fonts["cap"].getTypeface(), 64.0)
+    _draw_rich_centered(c, sub, W * 0.5, H * 0.81, f_sub, accent, emojis, stroke_w=12.0)
 
     snap = surf.makeImageSnapshot()
-    png_bytes = snap.encodeToData(skia.EncodedImageFormat.kJPEG, 92)
+    jpg_bytes = snap.encodeToData(skia.EncodedImageFormat.kJPEG, 92)
     out_cover_path.parent.mkdir(parents=True, exist_ok=True)
-    out_cover_path.write_bytes(bytes(png_bytes))
+    out_cover_path.write_bytes(bytes(jpg_bytes))
     return out_cover_path
 
 
@@ -299,29 +679,43 @@ def render_v2_video(
     output_mp4: Path,
     cover_path: Path,
 ) -> Dict[str, Any]:
-    """Composite 1080x1920 30fps viral video with Ken Burns, embers, callout pills, and kinetic captions."""
-    backdrops = _load_backdrop_images()
+    is_tech = episode.get("slot") == "ai_hacks"
+    caches = _load_asset_caches(is_tech=is_tech)
+    backdrops = caches["backdrops"]
+    emojis = caches["emojis"]
+    dp_img = caches["dp"]
     tf = _resolve_bold_typeface()
-    render_cover_image(episode, backdrops, tf, cover_path)
+
+    fonts = {
+        "badge": skia.Font(tf, 40.0),
+        "cap": skia.Font(tf, 74.0),
+        "cap_pop": skia.Font(tf, 84.0),
+        "brand": skia.Font(tf, 28.0),
+        "ui_lg": skia.Font(tf, 64.0),
+        "ui_md": skia.Font(tf, 44.0),
+        "ui_sm": skia.Font(tf, 34.0),
+        "ui_xs": skia.Font(tf, 27.0),
+        "timer": skia.Font(tf, 96.0),
+    }
+    render_cover_image(episode, caches, fonts, cover_path)
 
     total_dur_s = float(timeline["total_duration_s"])
     total_frames = max(1, int(math.ceil(total_dur_s * FPS)))
     beats = list(timeline["beats"])
     chunks = _chunk_caption_words(timeline.get("words", []), max_words=3, max_chars=16)
-    is_tech = episode.get("slot") == "ai_hacks"
     accent = skia.ColorSetRGB(0, 229, 255) if is_tech else skia.ColorSetRGB(255, 212, 59)
+    crimson = skia.ColorSetRGB(255, 59, 88)
 
-    # Pre-seed 32 drifting bokeh embers
     rng = np.random.default_rng(2026)
     particles = [
         (
             float(rng.uniform(0.05, 0.95) * W),
             float(rng.uniform(0.0, 1.0) * H),
-            float(rng.uniform(35.0, 95.0)),
-            float(rng.uniform(2.5, 7.0)),
+            float(rng.uniform(40.0, 105.0)),
+            float(rng.uniform(2.5, 6.5)),
             int(rng.integers(55, 130)),
         )
-        for _ in range(32)
+        for _ in range(28)
     ]
 
     output_mp4.parent.mkdir(parents=True, exist_ok=True)
@@ -340,43 +734,18 @@ def render_v2_video(
     ]
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stderr=subprocess.PIPE)
 
-    # N32 raster buffer (zero-copy raw bgra output to FFmpeg)
     frame_buf = np.empty((H, W, 4), dtype=np.uint8)
     info = skia.ImageInfo.MakeN32Premul(W, H)
     surface = skia.Surface.MakeRasterDirect(info, frame_buf)
     canvas = surface.getCanvas()
     samp = skia.SamplingOptions(skia.FilterMode.kLinear)
 
-    f_badge = skia.Font(tf, 42.0)
-    f_hook = skia.Font(tf, 46.0)
-    f_cap = skia.Font(tf, 76.0)
-    f_cap_pop = skia.Font(tf, 86.0)
-    f_brand = skia.Font(tf, 28.0)
-
-    vignette = skia.Paint(
-        Shader=skia.GradientShader.MakeLinear(
-            points=[(0.0, 0.0), (0.0, float(H))],
-            colors=[
-                skia.ColorSetARGB(140, 4, 6, 10),
-                skia.ColorSetARGB(55, 4, 6, 10),
-                skia.ColorSetARGB(170, 4, 6, 10),
-                skia.ColorSetARGB(225, 4, 6, 10),
-            ],
-            positions=[0.0, 0.35, 0.72, 1.0],
-        )
-    )
-    # Pre-bake vignette shader into a cached N32 snapshot once (avoids per-frame gradient math)
-    vig_surf = skia.Surface.MakeRaster(info)
-    vig_surf.getCanvas().drawRect(skia.Rect.MakeWH(W, H), vignette)
-    vignette_img = vig_surf.makeImageSnapshot()
-
     try:
         for fi in range(total_frames):
             t = fi / float(FPS)
-            # Locate active beat
             act_idx = len(beats) - 1
             for idx, b in enumerate(beats):
-                if t <= float(b["end_s"]) + 0.06 or idx == len(beats) - 1:
+                if t <= float(b["end_s"]) + 0.04 or idx == len(beats) - 1:
                     act_idx = idx
                     break
             b = beats[act_idx]
@@ -384,102 +753,98 @@ def render_v2_video(
             bdur = max(0.5, float(b["duration_s"]))
             b_prog = min(1.0, bt / bdur)
 
-            # Sub-cut visual flip every ~2.2s inside longer beats so motion never feels static
-            sub_idx = int(bt // 2.2)
-            bd_img = backdrops.get(b["backdrop"]) or next(iter(backdrops.values()))
+            # Pattern-interrupt impact micro-shake on beat transitions
+            shake_y = math.sin(bt * 85.0) * 14.0 * (1.0 - bt / 0.16) if bt < 0.16 else 0.0
+            canvas.clear(skia.ColorSetRGB(6, 7, 12))
 
-            # 2.5D Ken Burns zoom + crop mode + subtle sway
-            crop_mode = b.get("crop_mode", "center")
-            base_zoom = 1.04 if crop_mode == "center" else 1.24
-            if sub_idx % 2 == 1:
-                base_zoom += 0.12
-            zoom = base_zoom + 0.10 * b_prog
-            offset_y = 0.0 if crop_mode != "macro_top" else H * 0.10
-            pan_x = math.sin(t * 0.9 + act_idx) * 18.0
+            bd_img = backdrops.get(b.get("backdrop", ""))
+            if bd_img is not None:
+                z = 1.05 + 0.08 * b_prog
+                canvas.save()
+                canvas.translate(W * 0.5, H * 0.5 + shake_y)
+                canvas.scale(z, z)
+                canvas.drawImage(bd_img, -W * 0.5, -H * 0.5, samp)
+                canvas.restore()
 
-            canvas.clear(skia.ColorSetRGB(7, 9, 14))
-            canvas.save()
-            canvas.translate(W * 0.5 + pan_x, H * 0.5 + offset_y)
-            canvas.scale(zoom, zoom)
-            canvas.drawImage(bd_img, -W * 0.5, -H * 0.5, samp)
-            canvas.restore()
-
-            # Dark contrast scrim (pre-baked N32 overlay)
-            canvas.drawImage(vignette_img, 0.0, 0.0)
-
-            # Crisp micro-flash on beat cut (0.0s .. 0.14s)
-            sub_local_t = bt - sub_idx * 2.2
-            if bt < 0.14 or (sub_idx > 0 and sub_local_t < 0.10):
-                alpha = int(round(90 * (1.0 - min(bt, sub_local_t) / 0.14)))
-                if alpha > 0:
-                    canvas.drawRect(skia.Rect.MakeWH(W, H), skia.Paint(Color=skia.ColorSetARGB(alpha, 255, 255, 255)))
-
-            # Drifting bokeh particles
+            # Floating Bokeh Embers
             ar, ag, ab = skia.ColorGetR(accent), skia.ColorGetG(accent), skia.ColorGetB(accent)
             for px0, py0, spd, rad, palpha in particles:
                 py = (py0 - t * spd) % H
-                px = px0 + math.sin(t * 1.4 + py0 * 0.02) * 14.0
-                pp = skia.Paint(Color=skia.ColorSetARGB(palpha, ar, ag, ab), AntiAlias=True)
-                canvas.drawCircle(px, py, rad, pp)
+                px = px0 + math.sin(t * 1.4 + py0 * 0.02) * 16.0
+                canvas.drawCircle(px, py, rad, skia.Paint(Color=skia.ColorSetARGB(palpha, ar, ag, ab), AntiAlias=True))
 
-            # Hook / Point Pill Badge
-            if act_idx == 0 and t <= 2.5 and episode.get("hook_badge"):
-                pop_s = min(1.0, 0.85 + 0.25 * math.sin(min(1.0, t / 0.18) * math.pi * 0.5))
-                _draw_pill_badge(canvas, episode["hook_badge"], W * 0.5, H * 0.18, f_hook, accent, scale_anim=pop_s)
-            elif b.get("badge"):
-                pop_s = 0.90 + 0.10 * min(1.0, bt / 0.18)
-                _draw_pill_badge(canvas, b["badge"], W * 0.5, H * 0.20, f_badge, accent, scale_anim=pop_s)
+            # Top Section / Hook Badge
+            badge_txt = str(b.get("badge", "") or episode.get("hook_badge", ""))
+            if badge_txt:
+                pop_s = 0.88 + 0.12 * _ease_out_back(bt / 0.22)
+                b_col = crimson if b.get("scene_type") in ("chat_ignored", "dm_delete_loop", "exam_pdf_panic") else accent
+                _draw_pill_badge(canvas, badge_txt, W * 0.5, H * 0.145 + shake_y * 0.4, fonts["badge"], b_col, emojis, scale_anim=pop_s)
 
-            # Subtle audio-reactive wave bar near bottom
-            env_list = b.get("env_30fps", [0.2])
-            ef = min(len(env_list) - 1, max(0, int(bt * FPS)))
-            amp = float(env_list[ef]) if env_list else 0.2
-            bar_w = 180.0 + amp * 340.0
-            bar_p = skia.Paint(Color=skia.ColorSetARGB(170, ar, ag, ab), AntiAlias=True)
-            canvas.drawRRect(
-                skia.RRect.MakeRectXY(skia.Rect.MakeLTRB((W - bar_w) * 0.5, H * 0.82, (W + bar_w) * 0.5, H * 0.82 + 6.0), 3.0, 3.0),
-                bar_p,
-            )
+            # Bespoke Screen-Synced Motion Graphics Scene Stage (y = 0.24H .. 0.66H)
+            canvas.save()
+            canvas.translate(0.0, shake_y)
+            st_type = str(b.get("scene_type", ""))
+            if st_type == "chat_ignored":
+                _scene_chat_ignored(canvas, bt, bdur, b_prog, fonts, emojis, accent)
+            elif st_type == "eye_stare_3s":
+                _scene_eye_stare_3s(canvas, bt, bdur, b_prog, fonts, emojis, accent)
+            elif st_type == "brain_open_loop":
+                _scene_brain_open_loop(canvas, bt, bdur, b_prog, fonts, emojis, accent)
+            elif st_type == "ego_power_scale":
+                _scene_ego_power_scale(canvas, bt, bdur, b_prog, fonts, emojis, accent)
+            elif st_type == "dm_delete_loop":
+                _scene_dm_delete_loop(canvas, bt, bdur, b_prog, fonts, emojis, accent, dp_img, str(b.get("dm_keyword", "MIND")))
+            else:
+                _scene_generic_tech_card(canvas, bt, bdur, b_prog, st_type, badge_txt, fonts, emojis, accent)
+            canvas.restore()
 
-            # Tiny subtle @grow10z watermark tag at bottom safe zone
-            bw_lbl = "@GROW10Z"
-            b_tw = f_brand.measureText(bw_lbl)
-            canvas.drawString(bw_lbl, (W - b_tw) * 0.5, H * 0.865, f_brand, skia.Paint(Color=skia.ColorSetARGB(130, 255, 255, 255), AntiAlias=True))
+            # Beat transition micro-flash
+            if bt < 0.12:
+                fa = int(round(75 * (1.0 - bt / 0.12)))
+                if fa > 0:
+                    canvas.drawRect(skia.Rect.MakeWH(W, H), skia.Paint(Color=skia.ColorSetARGB(fa, ar, ag, ab)))
 
-            # Hormozi-style kinetic captions (2-3 bold words, active word glowing & popped)
+            # Bold Hormozi Kinetic Captions cleanly placed below stage (y = 0.77H)
             active_chunk = None
             for ch in chunks:
                 if ch["start_s"] - 0.02 <= t <= ch["end_s"] + 0.04:
                     active_chunk = ch
                     break
-
             if active_chunk:
                 cwords = active_chunk["words"]
                 gap_px = 22.0
                 widths = []
                 active_flags = []
-                clean_words = []
                 for cw in cwords:
                     is_act = cw["start_s"] <= t <= cw["end_s"]
                     active_flags.append(is_act)
-                    w_txt = _clean_display_text(cw["word"], f_cap_pop if is_act else f_cap)
-                    clean_words.append(w_txt)
-                    widths.append((f_cap_pop if is_act else f_cap).measureText(w_txt))
+                    widths.append((fonts["cap_pop"] if is_act else fonts["cap"]).measureText(cw["word"]))
 
                 total_line_w = sum(widths) + gap_px * max(0, len(cwords) - 1)
-                # Auto-scale down if ultra long line
-                scale_line = min(1.0, (W - 110.0) / max(1.0, total_line_w))
+                scale_line = min(1.0, (W - 105.0) / max(1.0, total_line_w))
                 canvas.save()
-                canvas.translate(W * 0.5, H * 0.65)
+                canvas.translate(W * 0.5, H * 0.775)
                 canvas.scale(scale_line, scale_line)
                 cur_x = -total_line_w * 0.5
-                for cw, w_txt, ww, is_act in zip(cwords, clean_words, widths, active_flags):
-                    font_use = f_cap_pop if is_act else f_cap
+                for cw, ww, is_act in zip(cwords, widths, active_flags):
+                    font_use = fonts["cap_pop"] if is_act else fonts["cap"]
                     col_use = accent if (is_act or cw.get("highlight")) else skia.ColorSetRGB(255, 255, 255)
                     y_off = -6.0 if is_act else 0.0
-                    _draw_text_with_stroke(canvas, w_txt, cur_x, y_off, font_use, col_use, stroke_w=12.0)
+                    _draw_text_with_stroke(canvas, cw["word"], cur_x, y_off, font_use, col_use, stroke_w=12.0)
                     cur_x += ww + gap_px
                 canvas.restore()
+
+            # Audio-reactive pulse bar + @GROW10Z bottom watermark
+            env_list = b.get("env_30fps", [0.2])
+            ef = min(len(env_list) - 1, max(0, int(b_prog * max(1, len(env_list) - 1))))
+            amp = float(env_list[ef]) if env_list else 0.2
+            bar_w = 180.0 + amp * 340.0
+            canvas.drawRRect(
+                skia.RRect.MakeRectXY(skia.Rect.MakeLTRB((W - bar_w) * 0.5, H * 0.845, (W + bar_w) * 0.5, H * 0.845 + 6.0), 3.0, 3.0),
+                skia.Paint(Color=skia.ColorSetARGB(185, ar, ag, ab), AntiAlias=True),
+            )
+            btw = fonts["brand"].measureText("@GROW10Z")
+            canvas.drawString("@GROW10Z", (W - btw) * 0.5, H * 0.885, fonts["brand"], skia.Paint(Color=skia.ColorSetARGB(145, 255, 255, 255), AntiAlias=True))
 
             surface.flushAndSubmit()
             assert proc.stdin is not None
