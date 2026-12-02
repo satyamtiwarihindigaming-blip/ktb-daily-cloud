@@ -41,6 +41,7 @@ def rebuild_hub_html(history_data: Dict[str, Any], docs_dir: Path) -> Path:
     episodes = list(reversed(history_data.get("episodes", [])))
 
     cards_html: List[str] = []
+    link_counter = 1
     for rec in episodes[:12]:
         ep_id = str(rec.get("episode_id", ""))
         slot = str(rec.get("slot", "ai_hacks"))
@@ -49,16 +50,20 @@ def rebuild_hub_html(history_data: Dict[str, Any], docs_dir: Path) -> Path:
         if not links and slot == "ai_hacks":
             links = [{"label": "Google NotebookLM (Free AI)", "url": "https://notebooklm.google.com/"}]
         if not links:
-            links = [{"label": "Grow10z Dark Psychology Field Manual", "url": "#psych-manual"}]
+            links = [{"label": "Dark Psychology 3s Rule Summary", "url": "#psych-manual"}]
 
         btn_cls = "btn-cyan" if slot == "ai_hacks" else "btn-gold"
         tag_lbl = "AI & TECH" if slot == "ai_hacks" else "DARK PSYCHOLOGY"
         tag_cls = "tag-cyan" if slot == "ai_hacks" else "tag-gold"
 
-        btns = "\n".join(
-            f'<a class="btn {btn_cls}" href="{html.escape(l["url"])}" target="_blank" rel="noopener">{html.escape(l["label"])} ➔</a>'
-            for l in links
-        )
+        btn_lines = []
+        for l in links:
+            num_lbl = f"{link_counter}. {l['label']}"
+            link_counter += 1
+            btn_lines.append(
+                f'<a class="btn {btn_cls}" href="{html.escape(l["url"])}" target="_blank" rel="noopener">{html.escape(num_lbl)} ➔</a>'
+            )
+        btns = "\n".join(btn_lines)
         cards_html.append(
             f"""<div class="card">
   <span class="tag {tag_cls}">{tag_lbl}</span>
