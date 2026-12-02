@@ -111,9 +111,9 @@ def _synth_cohesive_gemini_tts(
 
     voice_name = "Charon" if slot == "dark_psychology" else "Fenrir"
     tone_dir = (
-        "deep, dark, magnetic Indian Hindi creator tone"
+        "deep, dark, magnetic Indian Hindi creator tone — sharp urgent shock on opening line, brief dramatic pauses before twists, confident authority at the end"
         if slot == "dark_psychology"
-        else "urgent, crisp, energetic Indian tech creator tone"
+        else "urgent, crisp, energetic Indian tech creator tone — fast shock hook on line 1, clear Hinglish tool names, brief pause before reveal"
     )
     joined_lines = " ".join(str(b["spoken_text"]).strip() for b in beats)
     prompts = [

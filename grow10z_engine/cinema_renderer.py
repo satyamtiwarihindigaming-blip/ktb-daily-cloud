@@ -556,6 +556,19 @@ def _scene_dm_delete_loop(c: skia.Canvas, bt: float, dur: float, prog: float, fo
     c.restore()
 
 
+def _draw_tool_logo_header(c: skia.Canvas, tool_name: str, sub_tag: str, fonts: Dict[str, skia.Font], accent: int) -> None:
+    """Draw sleek official-style AI Tool Logo badge + name inside UI card header."""
+    c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(-411, -271, 822, 82), 20, 20), skia.Paint(Color=skia.ColorSetRGB(18, 24, 38), AntiAlias=True))
+    # Geometric vector spark/notebook icon
+    c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(-382, -254, 48, 48), 12, 12), skia.Paint(Color=accent, AntiAlias=True))
+    star = skia.Path()
+    star.moveTo(-358, -244); star.lineTo(-352, -234); star.lineTo(-342, -230); star.lineTo(-352, -226); star.lineTo(-358, -216); star.lineTo(-364, -226); star.lineTo(-374, -230); star.lineTo(-364, -234); star.close()
+    c.drawPath(star, skia.Paint(Color=skia.ColorSetRGB(8, 12, 18), AntiAlias=True))
+    c.drawString(tool_name, -318, -221, fonts["ui_sm"], skia.Paint(Color=skia.ColorSetRGB(255, 255, 255), AntiAlias=True))
+    sw = fonts["ui_xs"].measureText(sub_tag)
+    c.drawString(sub_tag, 380 - sw, -223, fonts["ui_xs"], skia.Paint(Color=accent, AntiAlias=True))
+
+
 def _scene_generic_tech_card(c: skia.Canvas, bt: float, dur: float, prog: float, scene_type: str, badge: str, fonts: Dict[str, skia.Font], emojis: Dict[str, skia.Image], accent: int) -> None:
     cx, cy = W * 0.5, H * 0.435
     cw, ch = 830.0, 550.0
@@ -563,31 +576,61 @@ def _scene_generic_tech_card(c: skia.Canvas, bt: float, dur: float, prog: float,
     c.save()
     c.translate(cx, cy)
     c.scale(s, s)
-    _draw_glass_card(c, -cw * 0.5, -ch * 0.5, cw, ch, accent)
+    crimson = skia.ColorSetRGB(255, 59, 88)
+    gold = skia.ColorSetRGB(255, 212, 59)
+    border_c = crimson if scene_type == "exam_pdf_panic" else accent
+    _draw_glass_card(c, -cw * 0.5, -ch * 0.5, cw, ch, border_c)
 
-    pct = int(min(100, 100 * _ease_out_cubic(bt / max(1.0, dur * 0.72))))
-    title_map = {
-        "exam_pdf_panic": "100 PAGES PDF • 0% READ 😰",
-        "pdf_drop_scan": f"SCANNING 100 PAGES... {pct}% 📄",
-        "mindmap_notes_pop": "FLOWCHART & SHORT NOTES READY 🧠",
-        "expected_qs_highlight": "TOP 10 EXPECTED QUESTIONS ⚡",
-    }
-    lbl = title_map.get(scene_type, badge or "GROW10Z INSIGHT ⚡")
-    _draw_rich_centered(c, lbl, 0.0, -145.0, fonts["ui_md"], accent, emojis)
-
-    # Progress & Popping Bullet Cards
-    items = ["01 Core Chapter Map", "02 High-Weightage Formulas", "03 Repeated Exam Questions"] if "ai" in scene_type or "pdf" in scene_type or "mindmap" in scene_type or "qs" in scene_type else ["01 Hook Trigger", "02 Mental Shift", "03 DM Breakdown"]
-    for idx, line in enumerate(items):
-        ip = _ease_out_back((bt - idx * 0.38) / 0.32)
-        if ip > 0.05:
-            yy = -45.0 + idx * 96.0
-            c.save()
-            c.translate(0.0, yy)
-            c.scale(ip, ip)
-            c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(-335, -34, 670, 68), 16, 16), skia.Paint(Color=skia.ColorSetRGB(26, 32, 46), AntiAlias=True))
-            c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(-335, -34, 14, 68), 6, 6), skia.Paint(Color=accent, AntiAlias=True))
-            c.drawString(line, -295, 11, fonts["ui_sm"], skia.Paint(Color=skia.ColorSetRGB(245, 248, 255), AntiAlias=True))
-            c.restore()
+    if scene_type == "exam_pdf_panic":
+        _draw_tool_logo_header(c, "EXAM ALERT", "0% PREPARED", fonts, crimson)
+        # Animated 100-Page PDF stack shaking
+        shk = math.sin(bt * 35.0) * 7.0
+        for idx, off in enumerate([(18, -14), (9, -7), (0, 0)]):
+            c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(-140 + off[0] + shk, -135 + off[1], 280, 220), 18, 18), skia.Paint(Color=skia.ColorSetRGB(26 + idx * 8, 30 + idx * 8, 44 + idx * 8), AntiAlias=True))
+            c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(-140 + off[0] + shk, -135 + off[1], 280, 220), 18, 18), skia.Paint(Color=crimson if idx == 2 else skia.ColorSetRGB(70, 80, 105), Style=skia.Paint.kStroke_Style, StrokeWidth=3.0, AntiAlias=True))
+        _draw_rich_centered(c, "100 PAGES 📄", shk, -30.0, fonts["ui_md"], skia.ColorSetRGB(255, 255, 255), emojis)
+        _draw_rich_centered(c, "KAL EXAM HAI 😰", 0.0, 170.0, fonts["ui_lg"], crimson, emojis)
+    elif scene_type == "pdf_drop_scan":
+        _draw_tool_logo_header(c, "NotebookLM", "FREE GOOGLE AI", fonts, accent)
+        pct = int(min(100, 100 * _ease_out_cubic(bt / max(1.0, dur * 0.72))))
+        c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(-330, -130, 660, 190), 22, 22), skia.Paint(Color=skia.ColorSetRGB(16, 26, 38), AntiAlias=True))
+        c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(-330, -130, 660, 190), 22, 22), skia.Paint(Color=accent, Style=skia.Paint.kStroke_Style, StrokeWidth=3.0, AntiAlias=True))
+        _draw_rich_centered(c, "Syllabus_100Pages.pdf 📄", 0.0, -45.0, fonts["ui_md"], skia.ColorSetRGB(255, 255, 255), emojis)
+        # Sweeping Neon Scan Laser
+        scan_y = -115.0 + 160.0 * (0.5 + 0.5 * math.sin(bt * 6.0))
+        c.drawLine(-315.0, scan_y, 315.0, scan_y, skia.Paint(Color=accent, StrokeWidth=4.5, AntiAlias=True))
+        _draw_rich_centered(c, f"SCANNING & INDEXING... {pct}% ⚡", 0.0, 130.0, fonts["ui_sm"], accent, emojis)
+        c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(-330, 162, 660, 26), 13, 13), skia.Paint(Color=skia.ColorSetRGB(30, 38, 52), AntiAlias=True))
+        c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(-330, 162, max(24.0, 660 * (pct / 100.0)), 26), 13, 13), skia.Paint(Color=accent, AntiAlias=True))
+    elif scene_type == "mindmap_notes_pop":
+        _draw_tool_logo_header(c, "NotebookLM", "MINDMAP READY", fonts, accent)
+        # Connected Visual Mindmap Nodes
+        lp = skia.Paint(Color=accent, StrokeWidth=3.5, AntiAlias=True)
+        for nx, ny in [(-220, 95), (0, 155), (220, 95)]:
+            c.drawLine(0.0, -65.0, float(nx), float(ny), lp)
+        c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(-155, -110, 310, 72), 18, 18), skia.Paint(Color=accent, AntiAlias=True))
+        _draw_rich_centered(c, "CORE TOPIC 🧠", 0.0, -62.0, fonts["ui_sm"], skia.ColorSetRGB(8, 12, 18), emojis)
+        nodes = [("FLOWCHART", -220, 95), ("KEY FORMULAS", 0, 155), ("SHORT NOTES", 220, 95)]
+        for idx, (ntxt, nx, ny) in enumerate(nodes):
+            np_s = _ease_out_back((bt - idx * 0.25) / 0.28)
+            if np_s > 0.05:
+                c.save(); c.translate(nx, ny); c.scale(np_s, np_s)
+                c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(-115, -34, 230, 68), 16, 16), skia.Paint(Color=skia.ColorSetRGB(22, 32, 48), AntiAlias=True))
+                c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(-115, -34, 230, 68), 16, 16), skia.Paint(Color=accent, Style=skia.Paint.kStroke_Style, StrokeWidth=2.5, AntiAlias=True))
+                _draw_rich_centered(c, ntxt, 0.0, 10.0, fonts["ui_xs"], skia.ColorSetRGB(255, 255, 255), emojis)
+                c.restore()
+    else:
+        _draw_tool_logo_header(c, "NotebookLM + AI", "TOP 10 EXAM Qs", fonts, gold)
+        items = ["Q1. High-Weightage Derivation ⚡", "Q2. 5-Mark Repeated Concept 🔥", "Q3. 2-Min Model Answer Sheet ✅"]
+        for idx, line in enumerate(items):
+            ip = _ease_out_back((bt - idx * 0.32) / 0.30)
+            if ip > 0.05:
+                yy = -80.0 + idx * 98.0
+                c.save(); c.translate(0.0, yy); c.scale(ip, ip)
+                c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(-340, -35, 680, 70), 16, 16), skia.Paint(Color=skia.ColorSetRGB(24, 30, 44), AntiAlias=True))
+                c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(-340, -35, 14, 70), 6, 6), skia.Paint(Color=gold if idx == 0 else accent, AntiAlias=True))
+                _draw_rich_centered(c, line, 10.0, 11.0, fonts["ui_sm"], skia.ColorSetRGB(245, 248, 255), emojis)
+                c.restore()
 
     c.restore()
 
