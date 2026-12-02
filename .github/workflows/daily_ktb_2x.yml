@@ -1,11 +1,10 @@
 name: Grow10z V2 Autonomous 2x Daily Viral Engine
 
 on:
-  schedule:
-    # 10:00 AM IST (04:30 UTC) — Slot 1: AI Hacks & Smart Growth
-    - cron: "30 4 * * *"
-    # 07:00 PM IST (13:30 UTC) — Slot 2: Dark Psychology & Respect
-    - cron: "30 13 * * *"
+  # Temporarily paused while crafting & verifying Grow10z V3 upgrade
+  # schedule:
+  #   - cron: "30 4 * * *"
+  #   - cron: "30 13 * * *"
   workflow_dispatch:
     inputs:
       publish:
