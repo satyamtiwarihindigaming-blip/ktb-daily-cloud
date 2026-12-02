@@ -26,6 +26,7 @@ FPS = 30
 BASE_DIR = Path(__file__).resolve().parent
 ASSETS_DIR = BASE_DIR / "assets" / "backdrops"
 EMOJI_DIR = BASE_DIR / "assets" / "emojis"
+APPS_DIR = BASE_DIR / "assets" / "apps"
 DP_PATH = BASE_DIR / "assets" / "dp" / "grow10z_dp.png"
 
 EMOJI_CODEPOINTS: Dict[str, str] = {
@@ -134,7 +135,17 @@ def _load_asset_caches(is_tech: bool = False) -> Dict[str, Any]:
     if DP_PATH.is_file():
         dp_img = _pil_rgba_to_skia_bgra(Image.open(DP_PATH).resize((160, 160), Image.LANCZOS))
 
-    return {"backdrops": backdrops, "emojis": emojis, "dp": dp_img}
+    apps: Dict[str, skia.Image] = {}
+    if APPS_DIR.is_dir():
+        for p in APPS_DIR.glob("*.png"):
+            im = Image.open(p)
+            if p.stem.endswith("_logo"):
+                im = im.resize((64, 64), Image.LANCZOS)
+            else:
+                im = im.resize((780, 524), Image.LANCZOS)
+            apps[p.stem] = _pil_rgba_to_skia_bgra(im)
+
+    return {"backdrops": backdrops, "emojis": emojis, "dp": dp_img, "apps": apps}
 
 
 def _tokenize_with_emojis(text: str, font: skia.Font, emojis: Dict[str, skia.Image]) -> List[Tuple[str, str]]:
@@ -556,6 +567,74 @@ def _scene_dm_delete_loop(c: skia.Canvas, bt: float, dur: float, prog: float, fo
     c.restore()
 
 
+def _scene_app_screen_demo(
+    c: skia.Canvas,
+    bt: float,
+    dur: float,
+    prog: float,
+    app_key: str,
+    app_label: str,
+    app_sub: str,
+    fonts: Dict[str, skia.Font],
+    emojis: Dict[str, skia.Image],
+    apps: Dict[str, skia.Image],
+    accent: int,
+) -> None:
+    """Display official PNG App Logo + live real website screenshot with Ken Burns pan + animated cursor click."""
+    cx, cy = W * 0.5, H * 0.44
+    cw, ch = 840.0, 620.0
+    s = _ease_out_back(bt / 0.28)
+    c.save()
+    c.translate(cx, cy)
+    c.scale(s, s)
+    _draw_glass_card(c, -cw * 0.5, -ch * 0.5, cw, ch, accent)
+
+    # Top Browser Bar with Official Logo + App Name + FREE Tag
+    c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(-cw * 0.5 + 4, -ch * 0.5 + 4, cw - 8, 86), 24, 24), skia.Paint(Color=skia.ColorSetRGB(18, 24, 38), AntiAlias=True))
+    samp = skia.SamplingOptions(skia.FilterMode.kLinear)
+    logo_img = apps.get(f"{app_key}_logo")
+    if logo_img is not None:
+        c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(-388, -ch * 0.5 + 15, 62, 62), 14, 14), skia.Paint(Color=skia.ColorSetRGB(255, 255, 255), AntiAlias=True))
+        c.drawImageRect(logo_img, skia.Rect.MakeXYWH(-383, -ch * 0.5 + 20, 52, 52), samp)
+    c.drawString(app_label or app_key.title(), -310, -ch * 0.5 + 58, fonts["ui_md"], skia.Paint(Color=skia.ColorSetRGB(255, 255, 255), AntiAlias=True))
+
+    # FREE Pill Badge on top right
+    tag_txt = app_sub or "100% FREE"
+    tw = fonts["ui_xs"].measureText(tag_txt)
+    c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(375 - tw - 30, -ch * 0.5 + 24, tw + 30, 44), 22, 22), skia.Paint(Color=skia.ColorSetARGB(45, 0, 229, 255), AntiAlias=True))
+    c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(375 - tw - 30, -ch * 0.5 + 24, tw + 30, 44), 22, 22), skia.Paint(Color=accent, Style=skia.Paint.kStroke_Style, StrokeWidth=2.5, AntiAlias=True))
+    c.drawString(tag_txt, 375 - tw - 15, -ch * 0.5 + 55, fonts["ui_xs"], skia.Paint(Color=accent, AntiAlias=True))
+
+    # Live Website Screen Viewport with 2.5D Ken Burns + Animated Cursor Click
+    scr_img = apps.get(f"{app_key}_screen")
+    vp = skia.Rect.MakeXYWH(-390, -ch * 0.5 + 102, 780, 492)
+    vp_rr = skia.RRect.MakeRectXY(vp, 18, 18)
+    if scr_img is not None:
+        c.save()
+        c.clipRRect(vp_rr, doAntiAlias=True)
+        z = 1.02 + 0.16 * _ease_out_cubic(prog)
+        pan_x = math.sin(prog * math.pi) * 28.0
+        c.translate(pan_x, 38.0 - 28.0 * prog)
+        c.scale(z, z)
+        c.drawImageRect(scr_img, skia.Rect.MakeXYWH(-390, -210, 780, 524), samp)
+        c.restore()
+    c.drawRRect(vp_rr, skia.Paint(Color=skia.ColorSetARGB(120, 255, 255, 255), Style=skia.Paint.kStroke_Style, StrokeWidth=2.5, AntiAlias=True))
+
+    # Animated Cursor Arrow + Ripple Click near center
+    cur_t = _ease_out_cubic(bt / 1.1)
+    mx = 160.0 - 150.0 * cur_t
+    my = 170.0 - 120.0 * cur_t
+    if bt > 1.0:
+        rp = _clamp01((bt - 1.0) / 0.5)
+        c.drawCircle(mx, my, 12.0 + 48.0 * rp, skia.Paint(Color=skia.ColorSetARGB(int(200 * (1 - rp)), 0, 229, 255), Style=skia.Paint.kStroke_Style, StrokeWidth=4.5, AntiAlias=True))
+    cp = skia.Path()
+    cp.moveTo(mx, my); cp.lineTo(mx, my + 34); cp.lineTo(mx + 10, my + 24); cp.lineTo(mx + 22, my + 28); cp.close()
+    c.drawPath(cp, skia.Paint(Color=skia.ColorSetRGB(0, 229, 255), AntiAlias=True))
+    c.drawPath(cp, skia.Paint(Color=skia.ColorSetRGB(8, 12, 18), Style=skia.Paint.kStroke_Style, StrokeWidth=2.5, AntiAlias=True))
+
+    c.restore()
+
+
 def _draw_tool_logo_header(c: skia.Canvas, tool_name: str, sub_tag: str, fonts: Dict[str, skia.Font], accent: int) -> None:
     """Draw sleek official-style AI Tool Logo badge + name inside UI card header."""
     c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(-411, -271, 822, 82), 20, 20), skia.Paint(Color=skia.ColorSetRGB(18, 24, 38), AntiAlias=True))
@@ -581,7 +660,13 @@ def _scene_generic_tech_card(c: skia.Canvas, bt: float, dur: float, prog: float,
     border_c = crimson if scene_type == "exam_pdf_panic" else accent
     _draw_glass_card(c, -cw * 0.5, -ch * 0.5, cw, ch, border_c)
 
-    if scene_type == "exam_pdf_panic":
+    if scene_type == "stop_chatgpt_hook":
+        _draw_tool_logo_header(c, "STOP ONLY CHATGPT", "TIME WASTE ALERT", fonts, crimson)
+        _draw_rich_centered(c, "100% LOG SIRF CHATGPT PAR ATKE HAIN ❌", 0.0, -70.0, fonts["ui_sm"], skia.ColorSetRGB(235, 240, 248), emojis)
+        c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(-330, -10, 660, 145), 22, 22), skia.Paint(Color=skia.ColorSetRGB(16, 26, 40), AntiAlias=True))
+        c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(-330, -10, 660, 145), 22, 22), skia.Paint(Color=accent, Style=skia.Paint.kStroke_Style, StrokeWidth=3.5, AntiAlias=True))
+        _draw_rich_centered(c, "3 FREE APPS = 10X SPEED ⚡", 0.0, 74.0, fonts["ui_lg"], accent, emojis)
+    elif scene_type == "exam_pdf_panic":
         _draw_tool_logo_header(c, "EXAM ALERT", "0% PREPARED", fonts, crimson)
         # Animated 100-Page PDF stack shaking
         shk = math.sin(bt * 35.0) * 7.0
@@ -692,9 +777,11 @@ def render_cover_image(
     )
     c.drawRect(skia.Rect.MakeWH(W, H), scrim)
 
-    # Render central vector hero eye/diagram inside cover safe zone
+    # Render central vector hero eye/app screen inside cover safe zone
     if episode.get("cover_visual") == "eye_stare_3s":
         _scene_eye_stare_3s(c, 1.85, 2.0, 0.85, fonts, emojis, accent)
+    elif episode.get("cover_visual") == "app_screen_demo":
+        _scene_app_screen_demo(c, 1.2, 2.0, 0.55, "perplexity", "Perplexity + 2 Apps", "100% FREE", fonts, emojis, caches.get("apps", {}), accent)
     else:
         _scene_generic_tech_card(c, 1.4, 2.0, 0.75, episode.get("cover_visual", ""), episode.get("hook_badge", ""), fonts, emojis, accent)
 
@@ -727,6 +814,7 @@ def render_v2_video(
     backdrops = caches["backdrops"]
     emojis = caches["emojis"]
     dp_img = caches["dp"]
+    apps = caches.get("apps", {})
     tf = _resolve_bold_typeface()
 
     fonts = {
@@ -820,7 +908,7 @@ def render_v2_video(
             badge_txt = str(b.get("badge", "") or episode.get("hook_badge", ""))
             if badge_txt:
                 pop_s = 0.88 + 0.12 * _ease_out_back(bt / 0.22)
-                b_col = crimson if b.get("scene_type") in ("chat_ignored", "dm_delete_loop", "exam_pdf_panic") else accent
+                b_col = crimson if b.get("scene_type") in ("chat_ignored", "dm_delete_loop", "exam_pdf_panic", "stop_chatgpt_hook") else accent
                 _draw_pill_badge(canvas, badge_txt, W * 0.5, H * 0.145 + shake_y * 0.4, fonts["badge"], b_col, emojis, scale_anim=pop_s)
 
             # Bespoke Screen-Synced Motion Graphics Scene Stage (y = 0.24H .. 0.66H)
@@ -837,6 +925,8 @@ def render_v2_video(
                 _scene_ego_power_scale(canvas, bt, bdur, b_prog, fonts, emojis, accent)
             elif st_type == "dm_delete_loop":
                 _scene_dm_delete_loop(canvas, bt, bdur, b_prog, fonts, emojis, accent, dp_img, str(b.get("dm_keyword", "MIND")))
+            elif st_type == "app_screen_demo":
+                _scene_app_screen_demo(canvas, bt, bdur, b_prog, str(b.get("app_key", "perplexity")), str(b.get("app_label", "")), str(b.get("app_sub", "")), fonts, emojis, apps, accent)
             else:
                 _scene_generic_tech_card(canvas, bt, bdur, b_prog, st_type, badge_txt, fonts, emojis, accent)
             canvas.restore()

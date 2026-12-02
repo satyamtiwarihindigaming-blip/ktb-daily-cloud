@@ -31,6 +31,98 @@ AVAILABLE_BACKDROPS: List[str] = [
 
 
 CURATED_EPISODES: List[Dict[str, Any]] = [
+    # ---------- SLOT 1 (V3.2): AI HACKS — 3 REAL AI APPS WITH LIVE LOGOS & SCREENS ----------
+    {
+        "episode_id": "v3_ai_002_stop_using_chatgpt",
+        "slot": "ai_hacks",
+        "hook_badge": "CHATGPT CHHODO ⚡",
+        "cover_headline": "STOP CHATGPT?",
+        "cover_sub": "3 REAL AI APPS 🔥",
+        "cover_visual": "app_screen_demo",
+        "cover_backdrop": "tech_01_ai_brain",
+        "yt_title": "Stop Using Only ChatGPT! Try These 3 Free AI Apps 🤯 #shorts",
+        "yt_desc": (
+            "Sirf ChatGPT par time waste mat karo — ye 3 bilkul free AI apps live kaam 10x fast karti hain:\n"
+            "1. Perplexity.ai  2. Excalidraw  3. Google NotebookLM\n"
+            "Direct links chahiye toh comment mein APPS likho (Pinned Comment & DM check karo)! 👇\n\n"
+            "#shorts #aitools #perplexity #notebooklm #grow10z"
+        ),
+        "yt_tags": ["free ai apps", "perplexity ai", "notebooklm", "excalidraw", "grow10z", "shorts"],
+        "ig_caption": (
+            "Sirf ChatGPT par depend mat raho — yeh 3 FREE AI Apps aapka 3 ghante ka kaam 30 second mein karti hain! ⚡🤯\n\n"
+            "Ye reel shayad kal delete ho jaye, kisi ko batana mat 🤫 Teeno ke direct links chahiye toh\n"
+            "comment mein 'APPS' likh do — Pinned Comment & aapke DM dono mein bhejunga! 📩🔥\n\n"
+            "#aitools #techindia #studentsindia #grow10z"
+        ),
+        "pinned_comment": "1. perplexity.ai  2. excalidraw.com  3. notebooklm.google.com — Comment 'APPS' for full PDF Guide! 📩🔥",
+        "beats": [
+            {
+                "beat_id": "b1_hook",
+                "badge": "STOP USING ONLY CHATGPT ❌",
+                "scene_type": "stop_chatgpt_hook",
+                "backdrop": "tech_01_ai_brain",
+                "crop_mode": "center",
+                "spoken_text": "सिर्फ चैटजीपीटी यूज़ करना बंद करो! ये तीन फ्री एआई ऐप्स तुम्हें दस गुना तेज़ बना देंगी।",
+                "caption_text": "CHATGPT CHHODO! YE 3 FREE AI APPS 10X FAST HAIN",
+                "highlight_words": ["CHATGPT", "3", "FREE", "AI", "10X"],
+                "sfx": "slam_drop",
+            },
+            {
+                "beat_id": "b2_pt1",
+                "badge": "01 • PERPLEXITY.AI ⚡",
+                "scene_type": "app_screen_demo",
+                "app_key": "perplexity",
+                "app_label": "Perplexity.ai",
+                "app_sub": "CITED RESEARCH",
+                "backdrop": "tech_01_ai_brain",
+                "crop_mode": "center",
+                "spoken_text": "नंबर एक: परप्लेक्सिटी। गूगल की तरह दस लिंक मत खोलो — ये रियल सोर्स के साथ सीधा जवाब देती है।",
+                "caption_text": "01 PERPLEXITY.AI: REAL SOURCE KE SAATH EXACT ANSWER",
+                "highlight_words": ["01", "PERPLEXITY.AI:", "REAL", "EXACT"],
+                "sfx": "radar_lock",
+            },
+            {
+                "beat_id": "b3_pt2",
+                "badge": "02 • EXCALIDRAW AI 🧠",
+                "scene_type": "app_screen_demo",
+                "app_key": "excalidraw",
+                "app_label": "Excalidraw.com",
+                "app_sub": "INSTANT DIAGRAMS",
+                "backdrop": "cyber_grid_dark",
+                "crop_mode": "center",
+                "spoken_text": "नंबर दो: एक्सकैलिड्रॉ। सिर्फ एक लाइन लिखो और पूरा प्रोजेक्ट फ्लोचार्ट सेकंडों में तैयार।",
+                "caption_text": "02 EXCALIDRAW: 1 LINE SE PRO FLOWCHART READY",
+                "highlight_words": ["02", "EXCALIDRAW:", "PRO", "FLOWCHART"],
+                "sfx": "glitch_riser",
+            },
+            {
+                "beat_id": "b4_pt3",
+                "badge": "03 • GOOGLE NOTEBOOK LM 📄",
+                "scene_type": "app_screen_demo",
+                "app_key": "notebooklm",
+                "app_label": "NotebookLM",
+                "app_sub": "FREE GOOGLE AI",
+                "backdrop": "psych_04_midnight_desk",
+                "crop_mode": "center",
+                "spoken_text": "नंबर तीन: नोटबुक एलएम। सौ पेज की पीडीएफ डालो — और पूरा माइंडमैप व ऑडियो समरी पाओ।",
+                "caption_text": "03 NOTEBOOK LM: 100 PAGE PDF SE MINDMAP & AUDIO",
+                "highlight_words": ["03", "NOTEBOOK", "100", "MINDMAP"],
+                "sfx": "slam_drop",
+            },
+            {
+                "beat_id": "b5_loop",
+                "badge": "KAL DELETE KAR DUNGA ⚠️",
+                "scene_type": "dm_delete_loop",
+                "dm_keyword": "APPS",
+                "backdrop": "cyber_pulse_gold",
+                "crop_mode": "center",
+                "spoken_text": "ये रील कल डिलीट हो सकती है, किसी को बताना मत। लिंक चाहिए? कमेंट करो ऐप्स — पिन कमेंट और डीएम दोनों में मिलेगा!",
+                "caption_text": "KAL DELETE! COMMENT 'APPS' — LINK PINNED & DM MEIN HAI 📩",
+                "highlight_words": ["DELETE!", "COMMENT", "'APPS'", "PINNED", "DM"],
+                "sfx": "ui_pop",
+            },
+        ],
+    },
     # ---------- SLOT 1 (V3): AI HACKS — KAL EXAM & 100 PAGE PDF ----------
     {
         "episode_id": "v3_ai_001_kal_exam_100page_pdf",
