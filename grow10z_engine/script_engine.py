@@ -460,60 +460,69 @@ CURATED_EPISODES: List[Dict[str, Any]] = [
         "yt_tags": ["dark psychology hindi", "power of silence", "respect psychology", "mindset hinglish", "grow10z", "shorts"],
         "ig_caption": (
             "Har baat par safai dena band karo — chup rehne ki power jis din samajh gaye, log khud izzat denge! 🧠♟️\n\n"
-            "Apne us 1 dost ko DM bhejo jo har kisi ko justify karta rehta hai, aur baad ke liye Save kar lo! 👇\n\n"
+            "Full Dark Psychology Guide DM chahiye? Pehle @grow10z ko FOLLOW karo aur neeche 'SILENCE' comment karo (bina Follow ke DM nahi aayega)! 👇\n\n"
             "#darkpsychology #mindsetindia #hinglishreels #grow10z"
         ),
-        "pinned_comment": "Aap gusse mein chup rehte ho ya turant bol dete ho? Sach sach batao! 👇",
+        "pinned_comment": "Power of Silence Cheat Sheet chahiye? Pehle @grow10z ko FOLLOW karo aur 'SILENCE' comment karo — bina Follow kiye DM nahi aayega! 👇🔥",
         "beats": [
             {
                 "beat_id": "b1_hook",
-                "badge": "",
+                "badge": "STOP EXPLAINING 🚨",
+                "scene_type": "eye_stare_3s",
                 "backdrop": "psych_01_neon_rain",
                 "crop_mode": "macro_top",
-                "spoken_text": "जो लोग हर किसी को हर बात पर सफाई देते हैं, लोग उनकी इज्जत करना बंद कर देते हैं।",
+                "spoken_text": "जो हर किसी को हर बात पर सफाई देते हैं, लोग उनकी इज्जत करना बंद कर देते हैं।",
                 "caption_text": "JO HAR BAAT PAR SAFAI DETE HAIN, LOG UNKI IZZAT BAND KAR DETE HAIN",
                 "highlight_words": ["SAFAI", "IZZAT", "BAND"],
-                "sfx": "boom_riser",
+                "sfx": "slam_drop",
             },
             {
                 "beat_id": "b2_pt1",
                 "badge": "01 • SCARCITY RULE",
+                "scene_type": "ego_power_scale",
                 "backdrop": "psych_02_chess_king",
                 "crop_mode": "center",
                 "spoken_text": "पहला नियम, कम बोलो। जब तुम्हारे शब्द कीमती होंगे, तो लोग तुम्हारी खामोशी से भी डरेंगे।",
                 "caption_text": "01 KAM BOLO: JAB SHABD KEEMTI HONGE, LOG KHAMOSHI SE BHI DARENGE",
                 "highlight_words": ["01", "KAM", "BOLO", "KHAMOSHI"],
-                "sfx": "pop",
+                "sfx": "radar_lock",
             },
             {
                 "beat_id": "b3_pt2",
                 "badge": "02 • ZERO REACTION",
+                "scene_type": "brain_open_loop",
                 "backdrop": "psych_05_hourglass",
                 "crop_mode": "macro_center",
                 "spoken_text": "दूसरा नियम, उकसाने पर रिएक्ट मत करो। जो तुम्हें कंट्रोल नहीं कर सकता, वो खुद हार जाता है।",
                 "caption_text": "02 ZERO REACTION: JO TUMHEIN CONTROL NA KAR SAKE, WOH KHUD HAAR JAATA HAI",
                 "highlight_words": ["02", "ZERO", "REACTION", "CONTROL"],
-                "sfx": "whoosh_pop",
+                "sfx": "glitch_riser",
             },
             {
                 "beat_id": "b4_pt3",
                 "badge": "03 • SILENT WORK",
+                "scene_type": "dynamic_card",
+                "visual_title": "SILENT POWER ♟️",
+                "visual_sub": "3 GOLDEN RULES",
+                "visual_points": ["1. Zero Over-Explaining 🤐", "2. Calm 3-Sec Pause ⏳", "3. Results Speak Louder ⚡"],
                 "backdrop": "psych_04_midnight_desk",
                 "crop_mode": "center",
                 "spoken_text": "तीसरा नियम, अपने अगले कदम किसी को मत बताओ। रिजल्ट का शोर हमेशा बातों से बड़ा होता है।",
                 "caption_text": "03 NEXT MOVE HIDE RAKHO: RESULT KA SHOR HAMESHA BAATON SE BADA HOTA HAI",
                 "highlight_words": ["03", "RESULT", "SHOR", "BADA"],
-                "sfx": "impact_pop",
+                "sfx": "ui_pop",
             },
             {
                 "beat_id": "b5_loop",
-                "badge": "SEND TO YOUR BRO 👇",
+                "badge": "FOLLOW + COMMENT -> DM",
+                "scene_type": "dm_delete_loop",
+                "dm_keyword": "SILENCE",
                 "backdrop": "psych_02_chess_king",
                 "crop_mode": "macro_top",
-                "spoken_text": "याद रखना, जो हर किसी के लिए उपलब्ध रहते हैं...",
-                "caption_text": "YAAD RAKHNA, JO HAR KISI KE LIYE AVAILABLE REHTE HAIN...",
-                "highlight_words": ["YAAD", "RAKHNA", "AVAILABLE"],
-                "sfx": "whoosh",
+                "spoken_text": "ये रील कल डिलीट हो सकती है। पूरी गाइड के लिए अभी फॉलो और कमेंट करो साइलेंस, बिना फॉलो किए डीएम नहीं आएगा।",
+                "caption_text": "REEL DELETE SE PEHLE FOLLOW + COMMENT 'SILENCE' — BINA FOLLOW DM NAHI AAYEGA!",
+                "highlight_words": ["FOLLOW", "COMMENT", "SILENCE", "DM"],
+                "sfx": "slam_drop",
             },
         ],
     },
@@ -608,60 +617,69 @@ CURATED_EPISODES: List[Dict[str, Any]] = [
         "yt_tags": ["fake friends psychology", "bura waqt status", "hinglish mindset", "grow10z", "shorts"],
         "ig_caption": (
             "Accha waqt bheed laata hai, par bura waqt asli chehre dikha deta hai! 💔⚡\n\n"
-            "Ye 3 signs notice karna — aur apne us 1 real dost ko DM bhejo jis par aaj bhi bharosa hai! 👇\n\n"
+            "Real Circle Checklist DM chahiye? Pehle @grow10z ko FOLLOW karo aur 'REAL' comment karo — bina Follow DM nahi aayega! 👇\n\n"
             "#darkpsychology #realitycheck #hinglishreels #grow10z"
         ),
-        "pinned_comment": "Aapko apne bure waqt mein sabse bada sabak kisne diya? 👇",
+        "pinned_comment": "Fake Friends Detector Checklist chahiye? Pehle @grow10z ko FOLLOW karo aur 'REAL' comment karo — bina Follow DM nahi aayega! 👇🔥",
         "beats": [
             {
                 "beat_id": "b1_hook",
-                "badge": "",
+                "badge": "REALITY CHECK 💔",
+                "scene_type": "hook_alert",
+                "visual_title": "FAKE FRIENDS TEST",
+                "visual_sub": "BURA WAQT ALERT",
+                "visual_points": ["Accha Waqt = Bheed 👥", "Bura Waqt = Asli Chehre 🔍", "3 Signs Mat Bhoolna ⚠️"],
                 "backdrop": "psych_05_hourglass",
                 "crop_mode": "center",
                 "spoken_text": "अच्छा वक्त भीड़ लाता है, लेकिन बुरा वक्त सिर्फ एक मिनट में असली चेहरे दिखा देता है।",
                 "caption_text": "ACCHA WAQT BHEED LAATA HAI, PAR BURA WAQT ASLI CHEHRE DIKHA DETA HAI",
                 "highlight_words": ["BHEED", "BURA", "WAQT", "CHEHRE"],
-                "sfx": "boom_riser",
+                "sfx": "slam_drop",
             },
             {
                 "beat_id": "b2_pt1",
                 "badge": "01 • ENERGY SHIFT",
+                "scene_type": "chat_ignored",
                 "backdrop": "psych_01_neon_rain",
                 "crop_mode": "center",
                 "spoken_text": "पहला साइन, जब तुम्हारी जेब खाली हो और अचानक उनके फोन व्यस्त आने लगें, समझ जाओ।",
                 "caption_text": "01 JEB KHALI HOTE HI JINKE CALL BUSY AANE LAGEIN, UNSE DOOR HO JAO",
                 "highlight_words": ["01", "JEB", "KHALI", "BUSY"],
-                "sfx": "pop",
+                "sfx": "radar_lock",
             },
             {
                 "beat_id": "b3_pt2",
                 "badge": "02 • SILENT JEALOUSY",
+                "scene_type": "brain_open_loop",
                 "backdrop": "psych_02_chess_king",
                 "crop_mode": "macro_center",
                 "spoken_text": "दूसरा साइन, जो तुम्हारे दुख में तो साथ दिखे पर तुम्हारी छोटी जीत पर मुस्कान खो दे।",
                 "caption_text": "02 JO TUMHARI CHHOTI JEET PAR KHUSH NA HO, WOH KABHI APNA NAHI THA",
                 "highlight_words": ["02", "JEET", "KHUSH", "APNA"],
-                "sfx": "whoosh_pop",
+                "sfx": "glitch_riser",
             },
             {
                 "beat_id": "b4_pt3",
                 "badge": "03 • PROTECT YOUR CIRCLE",
+                "scene_type": "ego_power_scale",
                 "backdrop": "psych_04_midnight_desk",
                 "crop_mode": "macro_top",
                 "spoken_text": "तीसरा नियम, सौ नकली लोगों से बेहतर है सिर्फ दो लोग जो पीठ पीछे भी तुम्हारे साथ हों।",
                 "caption_text": "03 100 NAQLI LOGON SE BEHTAR HAIN 2 LOG JO PEETH PEECHE BHI SAATH HON",
                 "highlight_words": ["03", "100", "2", "SAATH"],
-                "sfx": "impact_pop",
+                "sfx": "ui_pop",
             },
             {
                 "beat_id": "b5_loop",
-                "badge": "TAG YOUR REAL ONE ❤️‍🔥",
+                "badge": "FOLLOW + COMMENT -> DM",
+                "scene_type": "dm_delete_loop",
+                "dm_keyword": "REAL",
                 "backdrop": "psych_01_neon_rain",
                 "crop_mode": "macro_top",
-                "spoken_text": "बस एक बात मत भूलना, अक्सर...",
-                "caption_text": "BAS EK BAAT MAT BHOOLNA...",
-                "highlight_words": ["MAT", "BHOOLNA"],
-                "sfx": "whoosh",
+                "spoken_text": "ये रील कल डिलीट हो सकती है। पूरी चेकलिस्ट के लिए अभी फॉलो और कमेंट करो रियल, बिना फॉलो किए डीएम नहीं आएगा।",
+                "caption_text": "REEL DELETE SE PEHLE FOLLOW + COMMENT 'REAL' — BINA FOLLOW DM NAHI AAYEGA!",
+                "highlight_words": ["FOLLOW", "COMMENT", "REAL", "DM"],
+                "sfx": "slam_drop",
             },
         ],
     },
@@ -705,7 +723,7 @@ def _generate_gemini_episode(
 
     win_note = viral_learnings.get("note", "Keep 0-2.5s relatable crisis hook personal + Comment-DM CTA.")
     backdrop_list = ", ".join(AVAILABLE_BACKDROPS)
-    scene_list = "chat_ignored, eye_stare_3s, brain_open_loop, ego_power_scale, dm_delete_loop, exam_pdf_panic, pdf_drop_scan, mindmap_notes_pop, expected_qs_highlight"
+    scene_list = "hook_alert, dynamic_card, chat_ignored, eye_stare_3s, brain_open_loop, ego_power_scale, dm_delete_loop"
 
     prompt = f"""You are the Lead Viral Director for 'Grow10z' (India's sharpest 10x youth growth channel on IG Reels & YT Shorts).
 Generate a 22-27 second viral Hinglish vertical motion-graphics script for:
@@ -720,7 +738,7 @@ Rules for MAXIMUM consumption:
 4. `caption_text`: Crisp UPPERCASE Roman Hinglish display text (exact same meaning, punchy & easy to scan on mute).
 5. `highlight_words`: 2-4 uppercase words from `caption_text` to glow Gold/Cyan.
 6. `b5_loop` MUST be a Secret FOMO + Follow-to-DM trigger ("Ye reel kal delete ho sakti hai — pehle Follow aur Comment karo '<KEYWORD>', bina Follow kiye DM nahi aayega! Link pinned comment mein bhi hai."). Set `scene_type` on `b5_loop` to `dm_delete_loop` and set `dm_keyword` (1 short word like MIND, PDF, RULE, HACK).
-7. Choose `backdrop` strictly from: [{backdrop_list}]. Choose `scene_type` strictly from: [{scene_list}]. Choose `crop_mode` from: ["center", "macro_center", "macro_top"].
+7. Choose `backdrop` strictly from: [{backdrop_list}]. Choose `scene_type` strictly from: [{scene_list}]. On `hook_alert` or `dynamic_card` beats, ALWAYS include `visual_title` (2-3 words), `visual_sub` (2-3 words), and `visual_points` (list of 3 short 3-4 word bullet strings for the animated UI card). Choose `crop_mode` from: ["center", "macro_center", "macro_top"].
 8. Choose `sfx` strictly from: ["slam_drop", "radar_lock", "glitch_riser", "ui_pop"].
 9. SMO/SEO strict rules:
    - `yt_title`: under 49 chars, curiosity hook + `#shorts`
@@ -729,7 +747,7 @@ Rules for MAXIMUM consumption:
 
 Return STRICT JSON only with keys:
 episode_id, slot, hook_badge, cover_headline (2-3 bold words), cover_sub (2-3 words), cover_visual, cover_backdrop,
-yt_title, yt_desc, yt_tags (list of 5 tags), ig_caption, pinned_comment, beats (list of 5 dicts with beat_id, badge, scene_type, dm_keyword, backdrop, crop_mode, spoken_text, caption_text, highlight_words, sfx)."""
+yt_title, yt_desc, yt_tags (list of 5 tags), ig_caption, pinned_comment, beats (list of 5 dicts with beat_id, badge, scene_type, dm_keyword, visual_title, visual_sub, visual_points, backdrop, crop_mode, spoken_text, caption_text, highlight_words, sfx)."""
 
     url = (
         "https://generativelanguage.googleapis.com/v1beta/models/"
@@ -772,10 +790,12 @@ def _validate_episode(ep: Dict[str, Any]) -> bool:
             b["backdrop"] = "tech_01_ai_brain" if ep.get("slot") == "ai_hacks" else "psych_01_neon_rain"
         if b.get("crop_mode") not in ("center", "macro_center", "macro_top"):
             b["crop_mode"] = "center"
-        if not b.get("scene_type"):
-            b["scene_type"] = "dm_delete_loop" if b.get("beat_id") == "b5_loop" else (
-                "mindmap_notes_pop" if ep.get("slot") == "ai_hacks" else "brain_open_loop"
-            )
+        if b.get("beat_id") == "b5_loop":
+            b["scene_type"] = "dm_delete_loop"
+            if not str(b.get("dm_keyword", "")).strip():
+                b["dm_keyword"] = "HACK" if ep.get("slot") == "ai_hacks" else "MIND"
+        elif not b.get("scene_type"):
+            b["scene_type"] = "hook_alert" if b.get("beat_id") == "b1_hook" else "dynamic_card"
         total_words += len(str(b["spoken_text"]).split())
     return 40 <= total_words <= 95
 

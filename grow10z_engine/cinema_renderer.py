@@ -652,7 +652,7 @@ def _draw_tool_logo_header(c: skia.Canvas, tool_name: str, sub_tag: str, fonts: 
     c.drawString(sub_tag, 380 - sw, -223, fonts["ui_xs"], skia.Paint(Color=accent, AntiAlias=True))
 
 
-def _scene_generic_tech_card(c: skia.Canvas, bt: float, dur: float, prog: float, scene_type: str, badge: str, fonts: Dict[str, skia.Font], emojis: Dict[str, skia.Image], accent: int) -> None:
+def _scene_generic_tech_card(c: skia.Canvas, bt: float, dur: float, prog: float, scene_type: str, badge: str, fonts: Dict[str, skia.Font], emojis: Dict[str, skia.Image], accent: int, beat: Dict[str, Any] | None = None) -> None:
     cx, cy = W * 0.5, H * 0.435
     cw, ch = 830.0, 550.0
     s = _ease_out_back(bt / 0.30)
@@ -708,7 +708,7 @@ def _scene_generic_tech_card(c: skia.Canvas, bt: float, dur: float, prog: float,
                 c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(-115, -34, 230, 68), 16, 16), skia.Paint(Color=accent, Style=skia.Paint.kStroke_Style, StrokeWidth=2.5, AntiAlias=True))
                 _draw_rich_centered(c, ntxt, 0.0, 10.0, fonts["ui_xs"], skia.ColorSetRGB(255, 255, 255), emojis)
                 c.restore()
-    else:
+    elif scene_type == "expected_qs_highlight":
         _draw_tool_logo_header(c, "NotebookLM + AI", "TOP 10 EXAM Qs", fonts, gold)
         items = ["Q1. High-Weightage Derivation ⚡", "Q2. 5-Mark Repeated Concept 🔥", "Q3. 2-Min Model Answer Sheet ✅"]
         for idx, line in enumerate(items):
@@ -718,6 +718,27 @@ def _scene_generic_tech_card(c: skia.Canvas, bt: float, dur: float, prog: float,
                 c.save(); c.translate(0.0, yy); c.scale(ip, ip)
                 c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(-340, -35, 680, 70), 16, 16), skia.Paint(Color=skia.ColorSetRGB(24, 30, 44), AntiAlias=True))
                 c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(-340, -35, 14, 70), 6, 6), skia.Paint(Color=gold if idx == 0 else accent, AntiAlias=True))
+                _draw_rich_centered(c, line, 10.0, 11.0, fonts["ui_sm"], skia.ColorSetRGB(245, 248, 255), emojis)
+                c.restore()
+    else:
+        bdata = beat or {}
+        vtitle = str(bdata.get("visual_title") or badge or "GROW10Z PLAYBOOK").strip()[:28]
+        vsub = str(bdata.get("visual_sub") or ("ALERT" if bdata.get("beat_id") == "b1_hook" else "ACTION STEP")).strip()[:26]
+        is_hook = bdata.get("beat_id") == "b1_hook" or scene_type == "hook_alert"
+        _draw_tool_logo_header(c, vtitle, vsub, fonts, crimson if is_hook else accent)
+        pts = bdata.get("visual_points")
+        if not isinstance(pts, list) or not pts:
+            cap_words = str(bdata.get("caption_text", "")).split()
+            pts = [" ".join(cap_words[i : i + 4]) for i in range(0, min(len(cap_words), 12), 4)] or [vtitle]
+        for idx, raw_line in enumerate(pts[:3]):
+            line = str(raw_line).strip()[:36]
+            ip = _ease_out_back((bt - idx * 0.28) / 0.28)
+            if ip > 0.05:
+                yy = -80.0 + idx * 98.0
+                c.save(); c.translate(0.0, yy); c.scale(ip, ip)
+                c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(-340, -35, 680, 70), 16, 16), skia.Paint(Color=skia.ColorSetRGB(24, 30, 44), AntiAlias=True))
+                bar_col = crimson if (is_hook and idx == 0) else (gold if idx == 0 else accent)
+                c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(-340, -35, 14, 70), 6, 6), skia.Paint(Color=bar_col, AntiAlias=True))
                 _draw_rich_centered(c, line, 10.0, 11.0, fonts["ui_sm"], skia.ColorSetRGB(245, 248, 255), emojis)
                 c.restore()
 
@@ -932,7 +953,7 @@ def render_v2_video(
             elif st_type == "app_screen_demo":
                 _scene_app_screen_demo(canvas, bt, bdur, b_prog, str(b.get("app_key", "perplexity")), str(b.get("app_label", "")), str(b.get("app_sub", "")), fonts, emojis, apps, accent)
             else:
-                _scene_generic_tech_card(canvas, bt, bdur, b_prog, st_type, badge_txt, fonts, emojis, accent)
+                _scene_generic_tech_card(canvas, bt, bdur, b_prog, st_type, badge_txt, fonts, emojis, accent, beat=b)
             canvas.restore()
 
             # Beat transition micro-flash
