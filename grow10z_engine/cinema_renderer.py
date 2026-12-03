@@ -708,6 +708,50 @@ def _scene_generic_tech_card(c: skia.Canvas, bt: float, dur: float, prog: float,
                 c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(-115, -34, 230, 68), 16, 16), skia.Paint(Color=accent, Style=skia.Paint.kStroke_Style, StrokeWidth=2.5, AntiAlias=True))
                 _draw_rich_centered(c, ntxt, 0.0, 10.0, fonts["ui_xs"], skia.ColorSetRGB(255, 255, 255), emojis)
                 c.restore()
+    elif scene_type == "chatgpt_boring_hook":
+        _draw_tool_logo_header(c, "ChatGPT OUTPUT", "BORING vs 10X", fonts, crimson)
+        # Left/Top Boring generic bubble
+        c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(-345, -135, 690, 120), 20, 20), skia.Paint(Color=skia.ColorSetRGB(24, 24, 34), AntiAlias=True))
+        c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(-345, -135, 690, 120), 20, 20), skia.Paint(Color=crimson, Style=skia.Paint.kStroke_Style, StrokeWidth=2.5, AntiAlias=True))
+        _draw_rich_centered(c, "❌ 'Write a resume / plan...'", 0.0, -90.0, fonts["ui_sm"], skia.ColorSetRGB(255, 130, 145), emojis)
+        _draw_rich_centered(c, "Robot jaisa generic reply 🤖💤", 0.0, -42.0, fonts["ui_xs"], skia.ColorSetRGB(165, 172, 188), emojis)
+        # Bottom 10X locked reveal
+        pulse = 0.96 + 0.04 * math.sin(bt * 8.0)
+        c.save(); c.translate(0.0, 95.0); c.scale(pulse, pulse)
+        c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(-345, -75, 690, 150), 22, 22), skia.Paint(Color=skia.ColorSetRGB(14, 32, 42), AntiAlias=True))
+        c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(-345, -75, 690, 150), 22, 22), skia.Paint(Color=accent, Style=skia.Paint.kStroke_Style, StrokeWidth=3.5, AntiAlias=True))
+        _draw_rich_centered(c, "⚡ 3-LINE SECRET FORMULA", 0.0, -16.0, fonts["ui_md"], accent, emojis)
+        _draw_rich_centered(c, "99% LOG YE GHALTI KARTE HAIN", 0.0, 36.0, fonts["ui_xs"], gold, emojis)
+        c.restore()
+    elif scene_type == "chatgpt_role_prompt":
+        _draw_tool_logo_header(c, "STEP 01 • ROLE", "EXPERT PERSONA", fonts, accent)
+        # Simulated ChatGPT dark input box with typing highlight
+        c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(-345, -135, 690, 195), 22, 22), skia.Paint(Color=skia.ColorSetRGB(16, 22, 34), AntiAlias=True))
+        c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(-345, -135, 690, 195), 22, 22), skia.Paint(Color=accent, Style=skia.Paint.kStroke_Style, StrokeWidth=3.0, AntiAlias=True))
+        _draw_rich_centered(c, "ACT AS A 20-YR EXPERT 🧠", 0.0, -78.0, fonts["ui_md"], gold, emojis)
+        _draw_rich_centered(c, "Jawab dene se pehle mujhse", 0.0, -16.0, fonts["ui_sm"], skia.ColorSetRGB(235, 240, 248), emojis)
+        _draw_rich_centered(c, "3 CLEAR SAWAL PUCHHO ⚡", 0.0, 30.0, fonts["ui_sm"], accent, emojis)
+        # Quality meter bar rising
+        pct = int(min(100, 100 * _ease_out_cubic(bt / max(0.8, dur * 0.7))))
+        _draw_rich_centered(c, f"IQ ACCURACY: {pct}%", 0.0, 118.0, fonts["ui_sm"], accent, emojis)
+        c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(-320, 148, 640, 24), 12, 12), skia.Paint(Color=skia.ColorSetRGB(28, 36, 50), AntiAlias=True))
+        c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(-320, 148, max(24.0, 640 * (pct / 100.0)), 24), 12, 12), skia.Paint(Color=accent, AntiAlias=True))
+    elif scene_type == "chatgpt_10x_output":
+        _draw_tool_logo_header(c, "STEP 02 • NO FLUFF", "10X ACTION PLAN", fonts, gold)
+        rows = [
+            ("1. Zero Boring Theory ❌", crimson),
+            ("2. Exact Step-by-Step Plan ✅", accent),
+            ("3. Real Examples + Metrics 🔥", gold),
+        ]
+        for idx, (txt, col) in enumerate(rows):
+            ip = _ease_out_back((bt - idx * 0.25) / 0.28)
+            if ip > 0.05:
+                yy = -85.0 + idx * 96.0
+                c.save(); c.translate(0.0, yy); c.scale(ip, ip)
+                c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(-340, -34, 680, 68), 16, 16), skia.Paint(Color=skia.ColorSetRGB(20, 28, 42), AntiAlias=True))
+                c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(-340, -34, 14, 68), 6, 6), skia.Paint(Color=col, AntiAlias=True))
+                _draw_rich_centered(c, txt, 10.0, 10.0, fonts["ui_sm"], skia.ColorSetRGB(245, 248, 255), emojis)
+                c.restore()
     elif scene_type == "expected_qs_highlight":
         _draw_tool_logo_header(c, "NotebookLM + AI", "TOP 10 EXAM Qs", fonts, gold)
         items = ["Q1. High-Weightage Derivation ⚡", "Q2. 5-Mark Repeated Concept 🔥", "Q3. 2-Min Model Answer Sheet ✅"]
@@ -933,7 +977,7 @@ def render_v2_video(
             badge_txt = str(b.get("badge", "") or episode.get("hook_badge", ""))
             if badge_txt:
                 pop_s = 0.88 + 0.12 * _ease_out_back(bt / 0.22)
-                b_col = crimson if b.get("scene_type") in ("chat_ignored", "dm_delete_loop", "exam_pdf_panic", "stop_chatgpt_hook") else accent
+                b_col = crimson if b.get("scene_type") in ("chat_ignored", "dm_delete_loop", "exam_pdf_panic", "stop_chatgpt_hook", "chatgpt_boring_hook", "hook_alert") else accent
                 _draw_pill_badge(canvas, badge_txt, W * 0.5, H * 0.145 + shake_y * 0.4, fonts["badge"], b_col, emojis, scale_anim=pop_s)
 
             # Bespoke Screen-Synced Motion Graphics Scene Stage (y = 0.24H .. 0.66H)

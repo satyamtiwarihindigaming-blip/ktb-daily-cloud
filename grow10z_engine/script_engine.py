@@ -31,6 +31,91 @@ AVAILABLE_BACKDROPS: List[str] = [
 
 
 CURATED_EPISODES: List[Dict[str, Any]] = [
+    # ---------- SLOT 1 (V3.3): AI HACKS — CHATGPT 10X PROMPT FORMULA ----------
+    {
+        "episode_id": "v3_ai_003_chatgpt_10x_prompt",
+        "slot": "ai_hacks",
+        "hook_badge": "99% GALAT PROMPT 🚨",
+        "cover_headline": "BORING CHATGPT?",
+        "cover_sub": "3-LINE 10X HACK ⚡",
+        "cover_visual": "chatgpt_boring_hook",
+        "cover_backdrop": "cyber_pulse_gold",
+        "yt_title": "99% Log ChatGPT Galat Use Karte Hain 🤯 3-Line Hack #shorts",
+        "yt_desc": (
+            "ChatGPT se robot jaisa nahi, top 1% expert jaisa jawab lene ka 3-line formula.\n"
+            "Tools & Copy-Paste Prompts: https://satyamtiwarihindigaming-blip.github.io/ktb-daily-cloud/\n\n"
+            "#shorts #chatgpt #aitools #grow10z"
+        ),
+        "yt_tags": ["chatgpt prompt hack", "ai prompts hindi", "grow10z", "shorts", "perplexity ai"],
+        "ig_caption": (
+            "99% log ChatGPT se boring jawab paate hain kyunki unko ye 3-Line Expert Formula nahi pata! 🤖⚡\n\n"
+            "Tools: ChatGPT + Perplexity AI 🔗\n"
+            "Mera Copy-Paste 10x Prompt DM chahiye? Pehle @grow10z ko FOLLOW karo aur neeche 'PROMPT' comment karo — bina Follow kiye DM nahi aayega! 👇\n\n"
+            "#chatgpt #aitools #techindia #grow10z"
+        ),
+        "pinned_comment": "ChatGPT + Perplexity AI 10x Copy-Paste Prompt chahiye? Pehle @grow10z ko FOLLOW karo aur 'PROMPT' comment karo — bina Follow kiye DM nahi aayega! 👇🔥",
+        "beats": [
+            {
+                "beat_id": "b1_hook",
+                "badge": "CHATGPT BORING REPLY? 🚨",
+                "scene_type": "chatgpt_boring_hook",
+                "backdrop": "cyber_grid_dark",
+                "crop_mode": "macro_center",
+                "spoken_text": "चैटजीपीटी से रोबोट जैसा बोरिंग जवाब मिल रहा है? निन्यानवे प्रतिशत लोग ये तीन लाइन्स नहीं लिखते!",
+                "caption_text": "CHATGPT SE BORING JAWAB? 99% LOG YE 3 LINES NAHI LIKHTE!",
+                "highlight_words": ["BORING", "99%", "3", "LINES"],
+                "sfx": "slam_drop",
+            },
+            {
+                "beat_id": "b2_pt1",
+                "badge": "01 • ROLE + 3 SAWAL 🧠",
+                "scene_type": "chatgpt_role_prompt",
+                "backdrop": "tech_01_ai_brain",
+                "crop_mode": "center",
+                "spoken_text": "पहला स्टेप, रोल और सवाल। लिखो तुम बीस साल के एक्सपर्ट हो, और जवाब से पहले मुझसे तीन सवाल पूछो।",
+                "caption_text": "01 LIKHO: '20-YR EXPERT BAN JAO AUR JAWAB SE PEHLE 3 SAWAL PUCHHO'",
+                "highlight_words": ["01", "EXPERT", "3", "SAWAL"],
+                "sfx": "radar_lock",
+            },
+            {
+                "beat_id": "b3_pt2",
+                "badge": "02 • PERPLEXITY FACT CHECK ⚡",
+                "scene_type": "app_screen_demo",
+                "app_key": "perplexity",
+                "app_label": "PERPLEXITY AI",
+                "app_sub": "REAL DATA + SOURCES",
+                "backdrop": "psych_04_midnight_desk",
+                "crop_mode": "center",
+                "spoken_text": "दूसरा स्टेप, असली डेटा और रियल रिसर्च के लिए परप्लेक्सिटी एआई से सोर्स के साथ फैक्ट चेक करो।",
+                "caption_text": "02 PERPLEXITY AI SE REAL DATA AUR SOURCES FACT-CHECK KARO",
+                "highlight_words": ["02", "PERPLEXITY", "REAL", "SOURCES"],
+                "sfx": "glitch_riser",
+            },
+            {
+                "beat_id": "b4_pt3",
+                "badge": "03 • NO FLUFF RULE 🔥",
+                "scene_type": "chatgpt_10x_output",
+                "backdrop": "cyber_pulse_gold",
+                "crop_mode": "macro_center",
+                "spoken_text": "तीसरा स्टेप, बोलो कोई किताबी ज्ञान नहीं, सिर्फ रियल एक्शन स्टेप्स दो। रिजल्ट दस गुना बेहतर होगा।",
+                "caption_text": "03 NO FLUFF RULE: SIRF REAL ACTION STEPS MANGO — RESULT 10X BETTER",
+                "highlight_words": ["03", "ACTION", "10X", "BETTER"],
+                "sfx": "ui_pop",
+            },
+            {
+                "beat_id": "b5_loop",
+                "badge": "FOLLOW + COMMENT -> DM",
+                "scene_type": "dm_delete_loop",
+                "dm_keyword": "PROMPT",
+                "backdrop": "tech_01_ai_brain",
+                "crop_mode": "center",
+                "spoken_text": "ये रील कल डिलीट हो सकती है! मेरा कॉपी पेस्ट प्रॉम्प्ट चाहिए? पहले फॉलो और कमेंट करो प्रॉम्प्ट, बिना फॉलो किए डीएम नहीं आएगा!",
+                "caption_text": "KAL DELETE! PEHLE FOLLOW + COMMENT 'PROMPT' WARNA DM NAHI AAYEGA 📩",
+                "highlight_words": ["FOLLOW", "COMMENT", "'PROMPT'", "DM"],
+                "sfx": "slam_drop",
+            },
+        ],
+    },
     # ---------- SLOT 1 (V3.2): AI HACKS — 3 REAL AI APPS WITH LIVE LOGOS & SCREENS ----------
     {
         "episode_id": "v3_ai_002_stop_using_chatgpt",
