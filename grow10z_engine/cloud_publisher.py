@@ -154,6 +154,21 @@ def upload_to_youtube(yt_service: Any, mp4_path: Path, ep: Dict[str, Any]) -> st
         _, resp = req.next_chunk()
     vid = resp.get("id")
     print(f"[YouTube] Published Short -> https://youtu.be/{vid}")
+    pinned = ep.get("pinned_comment")
+    if vid and pinned:
+        try:
+            yt_service.commentThreads().insert(
+                part="snippet",
+                body={
+                    "snippet": {
+                        "videoId": vid,
+                        "topLevelComment": {"snippet": {"textOriginal": str(pinned)}},
+                    }
+                },
+            ).execute()
+            print("[YouTube] Posted top resource comment.")
+        except Exception as c_exc:
+            print(f"[YouTube] Comment skipped (scope/perms): {c_exc}")
     return vid
 
 

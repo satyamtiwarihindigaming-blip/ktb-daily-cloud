@@ -531,19 +531,23 @@ def _scene_dm_delete_loop(c: skia.Canvas, bt: float, dur: float, prog: float, fo
     warn_txt = f"⚠ AUTO-DELETE IN 23:{sec_rem:02d}.{ms_rem:03d}"
     _draw_rich_centered(c, warn_txt, 0.0, -ch * 0.5 + 64, fonts["ui_sm"], crimson, emojis)
 
-    # Animated Instagram Comment Input Box
-    c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(-345, -175, 690, 96), 24, 24), skia.Paint(Color=skia.ColorSetRGB(26, 30, 44), AntiAlias=True))
-    c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(-345, -175, 690, 96), 24, 24), skia.Paint(Color=skia.ColorSetARGB(140, 255, 255, 255), Style=skia.Paint.kStroke_Style, StrokeWidth=2.5, AntiAlias=True))
-    typed_n = max(1, min(len(kw), int(_clamp01(bt / 1.1) * (len(kw) + 1))))
-    typed_str = f"Comment:  {kw[:typed_n]}" + ("|" if int(bt * 4) % 2 == 0 and bt < 1.3 else "")
-    c.drawString(typed_str, -310, -116, fonts["ui_md"], skia.Paint(Color=gold, AntiAlias=True))
+    # Step 1 & Step 2 Pills: FOLLOW + COMMENT
+    c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(-345, -182, 310, 88), 22, 22), skia.Paint(Color=skia.ColorSetRGB(26, 30, 44), AntiAlias=True))
+    c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(-345, -182, 310, 88), 22, 22), skia.Paint(Color=gold, Style=skia.Paint.kStroke_Style, StrokeWidth=2.5, AntiAlias=True))
+    _draw_rich_centered(c, "1. FOLLOW ⚡", -190.0, -126.0, fonts["ui_sm"], gold, emojis)
+
+    c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(-15, -182, 360, 88), 22, 22), skia.Paint(Color=skia.ColorSetRGB(26, 30, 44), AntiAlias=True))
+    c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(-15, -182, 360, 88), 22, 22), skia.Paint(Color=skia.ColorSetARGB(140, 255, 255, 255), Style=skia.Paint.kStroke_Style, StrokeWidth=2.5, AntiAlias=True))
+    typed_n = max(1, min(len(kw), int(_clamp01(bt / 1.0) * (len(kw) + 1))))
+    typed_str = f"2. {kw[:typed_n]}" + ("|" if int(bt * 4) % 2 == 0 and bt < 1.25 else "")
+    c.drawString(typed_str, 8, -126, fonts["ui_sm"], skia.Paint(Color=skia.ColorSetRGB(255, 255, 255), AntiAlias=True))
 
     # Send Pill Button
-    post_col = gold if bt < 1.25 else skia.ColorSetRGB(46, 213, 115)
-    c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(175, -158, 145, 62), 31, 31), skia.Paint(Color=post_col, AntiAlias=True))
-    ptxt = "SENT" if bt >= 1.25 else "POST"
+    post_col = gold if bt < 1.20 else skia.ColorSetRGB(46, 213, 115)
+    c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(218, -166, 112, 56), 28, 28), skia.Paint(Color=post_col, AntiAlias=True))
+    ptxt = "SENT" if bt >= 1.20 else "GO"
     pw = fonts["ui_xs"].measureText(ptxt)
-    c.drawString(ptxt, 247.5 - pw * 0.5, -117, fonts["ui_xs"], skia.Paint(Color=skia.ColorSetRGB(10, 12, 18), AntiAlias=True))
+    c.drawString(ptxt, 274.0 - pw * 0.5, -128, fonts["ui_xs"], skia.Paint(Color=skia.ColorSetRGB(10, 12, 18), AntiAlias=True))
 
     # Animated Arrow + Auto-DM Card popping in after 1.15s
     dm_p = _ease_out_back((bt - 1.10) / 0.35)

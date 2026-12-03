@@ -205,6 +205,88 @@ CURATED_EPISODES: List[Dict[str, Any]] = [
             },
         ],
     },
+    # ---------- SLOT 2 (V3.2): DARK PSYCHOLOGY — FAKE BUSY / LATE REPLY EXPOSED ----------
+    {
+        "episode_id": "v3_psych_002_fake_busy_late_reply",
+        "slot": "dark_psychology",
+        "hook_badge": "ONLINE HOKAR BHI LATE REPLY? 👁️",
+        "cover_headline": "LATE REPLY TRAP?",
+        "cover_sub": "EGO GAME EXPOSED ⚡",
+        "cover_visual": "chat_ignored",
+        "cover_backdrop": "psych_01_neon_rain",
+        "yt_title": "Online Hokar Bhi Late Reply? Yeh Dark Trap Samjho 👁️ #shorts",
+        "yt_desc": (
+            "Koi online dikh kar bhi 4 ghante baad reply kare toh samajh jao woh kya game khel raha hai.\n"
+            "Follow @grow10z + Comment 'REPLY' — full counter script DM mein milega! 👇\n\n"
+            "#shorts #darkpsychology #respect #grow10z"
+        ),
+        "yt_tags": ["late reply psychology", "dark psychology hindi", "fake busy trap", "respect", "grow10z", "shorts"],
+        "ig_caption": (
+            "Online hokar bhi koi 4 ghante baad reply de? Samajh jao yeh 'False Scarcity Trap' hai! 👁️⚡\n\n"
+            "Exact Hinglish counter reply chahiye? Pehle FOLLOW karo aur comment mein 'REPLY' likho —\n"
+            "bina Follow kiye DM nahi aayega! 📩🤫\n\n"
+            "#darkpsychology #respect #mindsetindia #grow10z"
+        ),
+        "pinned_comment": "1. Follow @grow10z  2. Comment 'REPLY' — Exact counter message seedha DM mein aayega! 📩👁️",
+        "beats": [
+            {
+                "beat_id": "b1_hook",
+                "badge": "ONLINE HOKAR BHI IGNORE? 👁️",
+                "scene_type": "chat_ignored",
+                "backdrop": "psych_01_neon_rain",
+                "crop_mode": "center",
+                "spoken_text": "कोई ऑनलाइन होकर भी तुम्हें चार घंटे बाद रिप्लाई दे... तो वो बिज़ी नहीं, तुम्हारी वैल्यू टेस्ट कर रहा है।",
+                "caption_text": "ONLINE HOKAR 4 GHANTE LATE REPLY? YEH EGO TEST HAI!",
+                "highlight_words": ["ONLINE", "LATE", "REPLY?", "EGO", "TEST"],
+                "sfx": "slam_drop",
+            },
+            {
+                "beat_id": "b2_pt1",
+                "badge": "01 • FALSE SCARCITY TRAP 🧠",
+                "scene_type": "brain_open_loop",
+                "backdrop": "psych_05_hourglass",
+                "crop_mode": "center",
+                "spoken_text": "इसे फॉल्स स्केयरसिटी कहते हैं — जानबूझकर देर से रिप्लाई ताकि तुम बार-बार फोन चेक करो।",
+                "caption_text": "01 FALSE SCARCITY: JAAN-BOOJH KAR DELAY TAAKI TUM CHASE KARO",
+                "highlight_words": ["01", "FALSE", "SCARCITY:", "CHASE"],
+                "sfx": "radar_lock",
+            },
+            {
+                "beat_id": "b3_pt2",
+                "badge": "02 • MIRROR SILENCE 👁️",
+                "scene_type": "eye_stare_3s",
+                "backdrop": "psych_01_neon_rain",
+                "crop_mode": "center",
+                "spoken_text": "जवाब में शिकायत मत करो। तीन सेकंड सांस लो, और जब वो मैसेज करें... बिल्कुल उतना ही लेट और छोटा रिप्लाई दो।",
+                "caption_text": "02 SHIKAYAT MAT KARO — UTNA HI LATE AUR SHORT REPLY DO",
+                "highlight_words": ["02", "SHIKAYAT", "SHORT", "REPLY"],
+                "sfx": "glitch_riser",
+            },
+            {
+                "beat_id": "b4_pt3",
+                "badge": "03 • INSTANT POWER FLIP 👑",
+                "scene_type": "ego_power_scale",
+                "backdrop": "psych_02_chess_king",
+                "crop_mode": "center",
+                "spoken_text": "जब तुम चेज़ करना बंद कर देते हो, उनका ईगो टूटता है और पावर तुम्हारे हाथ आती है।",
+                "caption_text": "03 CHASE BAND = UNKA EGO DOWN, YOUR VALUE 100%",
+                "highlight_words": ["03", "CHASE", "BAND", "VALUE", "100%"],
+                "sfx": "slam_drop",
+            },
+            {
+                "beat_id": "b5_loop",
+                "badge": "FOLLOW + COMMENT FOR DM ⚠️",
+                "scene_type": "dm_delete_loop",
+                "dm_keyword": "REPLY",
+                "backdrop": "psych_02_chess_king",
+                "crop_mode": "center",
+                "spoken_text": "ये रील कल डिलीट कर दूंगा! पूरा काउंटर रिप्लाई चाहिए? पहले फॉलो और कमेंट करो रिप्लाई — बिना फॉलो किए डीएम नहीं आएगा!",
+                "caption_text": "KAL DELETE! PEHLE FOLLOW + COMMENT 'REPLY' WARNA DM NAHI AAYEGA 📩",
+                "highlight_words": ["FOLLOW", "COMMENT", "'REPLY'", "DM"],
+                "sfx": "ui_pop",
+            },
+        ],
+    },
     # ---------- SLOT 2 (V3): DARK PSYCHOLOGY — 3s IGNORE TRAP ----------
     {
         "episode_id": "v3_psych_001_ignore_3sec_trap",
@@ -637,12 +719,13 @@ Rules for MAXIMUM consumption:
 3. `spoken_text`: Natural Hindi Devanagari so Gemini Audio TTS pronounces Hinglish smoothly without robotic pauses.
 4. `caption_text`: Crisp UPPERCASE Roman Hinglish display text (exact same meaning, punchy & easy to scan on mute).
 5. `highlight_words`: 2-4 uppercase words from `caption_text` to glow Gold/Cyan.
-6. `b5_loop` MUST be a Secret FOMO + Comment-to-DM trigger ("Ye reel kal delete kar dunga, kisi ko batana mat... Comment karo '<KEYWORD>' seedha DM mein!"). Set `scene_type` on `b5_loop` to `dm_delete_loop` and set `dm_keyword` (1 short word like MIND, PDF, RULE, HACK).
+6. `b5_loop` MUST be a Secret FOMO + Follow-to-DM trigger ("Ye reel kal delete ho sakti hai — pehle Follow aur Comment karo '<KEYWORD>', bina Follow kiye DM nahi aayega! Link pinned comment mein bhi hai."). Set `scene_type` on `b5_loop` to `dm_delete_loop` and set `dm_keyword` (1 short word like MIND, PDF, RULE, HACK).
 7. Choose `backdrop` strictly from: [{backdrop_list}]. Choose `scene_type` strictly from: [{scene_list}]. Choose `crop_mode` from: ["center", "macro_center", "macro_top"].
 8. Choose `sfx` strictly from: ["slam_drop", "radar_lock", "glitch_riser", "ui_pop"].
 9. SMO/SEO strict rules:
    - `yt_title`: under 49 chars, curiosity hook + `#shorts`
-   - `ig_caption`: Line 1 scroll-stopper + Comment-DM trigger + strictly 3-5 hashtags.
+   - `ig_caption`: Line 1 scroll-stopper + exact App/Tool names + Follow+Comment DM trigger + strictly 3-5 hashtags.
+   - `pinned_comment`: Exact App/Website names + "Follow @grow10z + Comment '<KEYWORD>' for DM!"
 
 Return STRICT JSON only with keys:
 episode_id, slot, hook_badge, cover_headline (2-3 bold words), cover_sub (2-3 words), cover_visual, cover_backdrop,
