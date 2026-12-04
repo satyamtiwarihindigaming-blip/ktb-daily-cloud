@@ -871,6 +871,46 @@ def render_cover_image(
     return out_cover_path
 
 
+def _generate_story_visuals(episode: Dict[str, Any], out_dir: Path) -> Dict[str, skia.Image]:
+    """Generate bespoke 9:16 story-matched visuals via Gemini Image API for beats b1..b4."""
+    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not api_key:
+        return {}
+    import base64, json, urllib.request
+    story_imgs: Dict[str, skia.Image] = {}
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent?key={api_key}"
+    for b in episode.get("beats", []):
+        bid = str(b.get("beat_id", ""))
+        st = str(b.get("scene_type", ""))
+        if bid == "b5_loop" or st in ("dm_delete_loop", "app_screen_demo"):
+            continue
+        vprompt = str(b.get("visual_prompt", "")).strip()
+        if not vprompt:
+            cap = str(b.get("caption_text", "")).strip()
+            if not cap:
+                continue
+            mood = "futuristic neon tech aesthetic" if episode.get("slot") == "ai_hacks" else "moody dark cinematic drama"
+            vprompt = f"9:16 vertical photorealistic cinematic scene illustrating: {cap}. {mood}, high contrast, dramatic lighting, NO text or words."
+        body = {
+            "contents": [{"parts": [{"text": vprompt}]}],
+            "generationConfig": {"responseModalities": ["IMAGE"]},
+        }
+        try:
+            req = urllib.request.Request(url, data=json.dumps(body).encode("utf-8"), headers={"Content-Type": "application/json"})
+            with urllib.request.urlopen(req, timeout=25) as r:
+                data = json.loads(r.read().decode("utf-8"))
+            parts = data["candidates"][0]["content"]["parts"]
+            b64 = next((p["inlineData"]["data"] for p in parts if "inlineData" in p), None)
+            if b64:
+                img_path = out_dir / f"story_{bid}.png"
+                img_path.write_bytes(base64.b64decode(b64))
+                pil = Image.open(img_path).convert("RGBA").resize((W, H), Image.Resampling.LANCZOS)
+                story_imgs[bid] = _pil_rgba_to_skia_bgra(pil, dim=0.88)
+        except Exception as exc:
+            print(f"[StoryVisual] Skipped {bid}: {exc}")
+    return story_imgs
+
+
 def render_v2_video(
     episode: Dict[str, Any],
     timeline: Dict[str, Any],
@@ -884,6 +924,7 @@ def render_v2_video(
     emojis = caches["emojis"]
     dp_img = caches["dp"]
     apps = caches.get("apps", {})
+    story_imgs = _generate_story_visuals(episode, output_mp4.parent)
     tf = _resolve_bold_typeface()
 
     fonts = {
@@ -957,14 +998,22 @@ def render_v2_video(
             shake_y = math.sin(bt * 85.0) * 14.0 * (1.0 - bt / 0.16) if bt < 0.16 else 0.0
             canvas.clear(skia.ColorSetRGB(6, 7, 12))
 
-            bd_img = backdrops.get(b.get("backdrop", ""))
+            story_img = story_imgs.get(str(b.get("beat_id", "")))
+            bd_img = story_img if story_img is not None else backdrops.get(b.get("backdrop", ""))
             if bd_img is not None:
-                z = 1.05 + 0.08 * b_prog
+                z = (1.03 if story_img is not None else 1.05) + 0.08 * b_prog
                 canvas.save()
                 canvas.translate(W * 0.5, H * 0.5 + shake_y)
                 canvas.scale(z, z)
                 canvas.drawImage(bd_img, -W * 0.5, -H * 0.5, samp)
                 canvas.restore()
+            if story_img is not None:
+                # Subtle bottom gradient so kinetic captions pop over full-bleed story visual
+                grad = skia.GradientShader.MakeLinear(
+                    points=[(0.0, H * 0.58), (0.0, H)],
+                    colors=[skia.ColorSetARGB(0, 4, 7, 14), skia.ColorSetARGB(225, 4, 7, 14)],
+                )
+                canvas.drawRect(skia.Rect.MakeXYWH(0.0, H * 0.58, W, H * 0.42), skia.Paint(Shader=grad))
 
             # Floating Bokeh Embers
             ar, ag, ab = skia.ColorGetR(accent), skia.ColorGetG(accent), skia.ColorGetB(accent)
@@ -980,25 +1029,26 @@ def render_v2_video(
                 b_col = crimson if b.get("scene_type") in ("chat_ignored", "dm_delete_loop", "exam_pdf_panic", "stop_chatgpt_hook", "chatgpt_boring_hook", "hook_alert") else accent
                 _draw_pill_badge(canvas, badge_txt, W * 0.5, H * 0.145 + shake_y * 0.4, fonts["badge"], b_col, emojis, scale_anim=pop_s)
 
-            # Bespoke Screen-Synced Motion Graphics Scene Stage (y = 0.24H .. 0.66H)
-            canvas.save()
-            canvas.translate(0.0, shake_y)
-            st_type = str(b.get("scene_type", ""))
-            if st_type == "chat_ignored":
-                _scene_chat_ignored(canvas, bt, bdur, b_prog, fonts, emojis, accent)
-            elif st_type == "eye_stare_3s":
-                _scene_eye_stare_3s(canvas, bt, bdur, b_prog, fonts, emojis, accent)
-            elif st_type == "brain_open_loop":
-                _scene_brain_open_loop(canvas, bt, bdur, b_prog, fonts, emojis, accent)
-            elif st_type == "ego_power_scale":
-                _scene_ego_power_scale(canvas, bt, bdur, b_prog, fonts, emojis, accent)
-            elif st_type == "dm_delete_loop":
-                _scene_dm_delete_loop(canvas, bt, bdur, b_prog, fonts, emojis, accent, dp_img, str(b.get("dm_keyword", "MIND")))
-            elif st_type == "app_screen_demo":
-                _scene_app_screen_demo(canvas, bt, bdur, b_prog, str(b.get("app_key", "perplexity")), str(b.get("app_label", "")), str(b.get("app_sub", "")), fonts, emojis, apps, accent)
-            else:
-                _scene_generic_tech_card(canvas, bt, bdur, b_prog, st_type, badge_txt, fonts, emojis, accent, beat=b)
-            canvas.restore()
+            # Bespoke Screen-Synced Motion Graphics Scene Stage (skipped when full-bleed story_img is active)
+            if story_img is None:
+                canvas.save()
+                canvas.translate(0.0, shake_y)
+                st_type = str(b.get("scene_type", ""))
+                if st_type == "chat_ignored":
+                    _scene_chat_ignored(canvas, bt, bdur, b_prog, fonts, emojis, accent)
+                elif st_type == "eye_stare_3s":
+                    _scene_eye_stare_3s(canvas, bt, bdur, b_prog, fonts, emojis, accent)
+                elif st_type == "brain_open_loop":
+                    _scene_brain_open_loop(canvas, bt, bdur, b_prog, fonts, emojis, accent)
+                elif st_type == "ego_power_scale":
+                    _scene_ego_power_scale(canvas, bt, bdur, b_prog, fonts, emojis, accent)
+                elif st_type == "dm_delete_loop":
+                    _scene_dm_delete_loop(canvas, bt, bdur, b_prog, fonts, emojis, accent, dp_img, str(b.get("dm_keyword", "MIND")))
+                elif st_type == "app_screen_demo":
+                    _scene_app_screen_demo(canvas, bt, bdur, b_prog, str(b.get("app_key", "perplexity")), str(b.get("app_label", "")), str(b.get("app_sub", "")), fonts, emojis, apps, accent)
+                else:
+                    _scene_generic_tech_card(canvas, bt, bdur, b_prog, st_type, badge_txt, fonts, emojis, accent, beat=b)
+                canvas.restore()
 
             # Beat transition micro-flash
             if bt < 0.12:

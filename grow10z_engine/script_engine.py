@@ -823,7 +823,7 @@ Rules for MAXIMUM consumption:
 4. `caption_text`: Crisp UPPERCASE Roman Hinglish display text (exact same meaning, punchy & easy to scan on mute).
 5. `highlight_words`: 2-4 uppercase words from `caption_text` to glow Gold/Cyan.
 6. `b5_loop` MUST be a Secret FOMO + Follow-to-DM trigger ("Ye reel kal delete ho sakti hai — pehle Follow aur Comment karo '<KEYWORD>', bina Follow kiye DM nahi aayega! Link pinned comment mein bhi hai."). Set `scene_type` on `b5_loop` to `dm_delete_loop` and set `dm_keyword` (1 short word like MIND, PDF, RULE, HACK).
-7. Choose `backdrop` strictly from: [{backdrop_list}]. Choose `scene_type` strictly from: [{scene_list}]. On `hook_alert` or `dynamic_card` beats, ALWAYS include `visual_title` (2-3 words), `visual_sub` (2-3 words), and `visual_points` (list of 3 short 3-4 word bullet strings for the animated UI card). Choose `crop_mode` from: ["center", "macro_center", "macro_top"].
+7. Choose `backdrop` strictly from: [{backdrop_list}]. Choose `scene_type` strictly from: [{scene_list}]. For beats `b1_hook`, `b2_pt1`, `b3_pt2`, `b4_pt3`, ALWAYS include `visual_prompt` (a vivid, literal 1-sentence English cinematic scene description matching what is spoken in that beat — e.g. empty wallet next to glowing phone showing busy call, moody neon rain, photorealistic, 9:16 vertical, NO text). On `hook_alert` or `dynamic_card` beats, also include `visual_title` (2-3 words), `visual_sub` (2-3 words), and `visual_points` (list of 3 short 3-4 word bullet strings). Choose `crop_mode` from: ["center", "macro_center", "macro_top"].
 8. Choose `sfx` strictly from: ["slam_drop", "radar_lock", "glitch_riser", "ui_pop"].
 9. SMO/SEO strict rules:
    - `yt_title`: under 49 chars, curiosity hook + `#shorts`
@@ -832,7 +832,7 @@ Rules for MAXIMUM consumption:
 
 Return STRICT JSON only with keys:
 episode_id, slot, hook_badge, cover_headline (2-3 bold words), cover_sub (2-3 words), cover_visual, cover_backdrop,
-yt_title, yt_desc, yt_tags (list of 5 tags), ig_caption, pinned_comment, beats (list of 5 dicts with beat_id, badge, scene_type, dm_keyword, visual_title, visual_sub, visual_points, backdrop, crop_mode, spoken_text, caption_text, highlight_words, sfx)."""
+yt_title, yt_desc, yt_tags (list of 5 tags), ig_caption, pinned_comment, beats (list of 5 dicts with beat_id, badge, scene_type, dm_keyword, visual_prompt, visual_title, visual_sub, visual_points, backdrop, crop_mode, spoken_text, caption_text, highlight_words, sfx)."""
 
     url = (
         "https://generativelanguage.googleapis.com/v1beta/models/"
