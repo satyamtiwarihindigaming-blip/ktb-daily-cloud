@@ -71,6 +71,15 @@
       "instagram_ok": true,
       "instagram_url": "https://www.instagram.com/reel/Dgg9AAmOeSy/",
       "published_at": "2026-12-04T05:29:02.295852+00:00"
+    },
+    {
+      "episode_id": "v2_psych_002_fake_friends_test",
+      "slot": "dark_psychology",
+      "youtube_id": "EJH_Tqvv4kI",
+      "youtube_url": "https://youtu.be/EJH_Tqvv4kI",
+      "instagram_ok": true,
+      "instagram_url": "https://www.instagram.com/reel/DgiSH76C2Wb/",
+      "published_at": "2026-12-04T17:52:42.612731+00:00"
     }
   ]
 }
