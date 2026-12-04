@@ -873,10 +873,10 @@ def render_cover_image(
 
 def _generate_story_visuals(episode: Dict[str, Any], out_dir: Path) -> Dict[str, skia.Image]:
     """Generate bespoke 9:16 story-matched visuals via Gemini Image API for beats b1..b4."""
+    import base64, json, os, urllib.request
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not api_key:
         return {}
-    import base64, json, urllib.request
     story_imgs: Dict[str, skia.Image] = {}
     url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent?key={api_key}"
     for b in episode.get("beats", []):
