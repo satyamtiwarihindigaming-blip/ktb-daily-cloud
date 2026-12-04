@@ -4,8 +4,12 @@ on:
   schedule:
     # 10:00 AM IST (04:30 UTC) — Slot 1: AI Hacks & Smart Growth
     - cron: "30 4 * * *"
+    # 10:45 AM IST (05:15 UTC) — Auto-retry if 10:00 AM cron was skipped by GitHub
+    - cron: "15 5 * * *"
     # 07:00 PM IST (13:30 UTC) — Slot 2: Dark Psychology & Respect
     - cron: "30 13 * * *"
+    # 07:45 PM IST (14:15 UTC) — Auto-retry if 07:00 PM cron was skipped by GitHub
+    - cron: "15 14 * * *"
   workflow_dispatch:
     inputs:
       publish:
@@ -63,12 +67,23 @@ jobs:
             PUBLISH_FLAG="--publish"
           fi
           SLOT_FLAG=""
-          if [ "${{ github.event.schedule }}" = "30 4 * * *" ]; then
+          SLOT_NAME=""
+          if [ "${{ github.event.schedule }}" = "30 4 * * *" ] || [ "${{ github.event.schedule }}" = "15 5 * * *" ]; then
+            SLOT_NAME="ai_hacks"
             SLOT_FLAG="--slot ai_hacks"
-          elif [ "${{ github.event.schedule }}" = "30 13 * * *" ]; then
+          elif [ "${{ github.event.schedule }}" = "30 13 * * *" ] || [ "${{ github.event.schedule }}" = "15 14 * * *" ]; then
+            SLOT_NAME="dark_psychology"
             SLOT_FLAG="--slot dark_psychology"
           elif [ -n "${{ inputs.slot }}" ] && [ "${{ inputs.slot }}" != "auto" ]; then
+            SLOT_NAME="${{ inputs.slot }}"
             SLOT_FLAG="--slot ${{ inputs.slot }}"
+          fi
+          if [ "${{ github.event_name }}" = "schedule" ] && [ -n "$SLOT_NAME" ]; then
+            SKIP_TODAY=$(python -c "import json, datetime; ist=datetime.timezone(datetime.timedelta(hours=5, minutes=30)); today=datetime.datetime.now(ist).date().isoformat(); data=json.load(open('grow10z_engine/history/episode_history.json', encoding='utf-8')).get('episodes', []); print('1' if any(e.get('slot')=='$SLOT_NAME' and e.get('instagram_ok') and datetime.datetime.fromisoformat(e['published_at']).astimezone(ist).date().isoformat()==today for e in data) else '0')")
+            if [ "$SKIP_TODAY" = "1" ]; then
+              echo "[CronGuard] $SLOT_NAME already published today (IST), skipping retry."
+              exit 0
+            fi
           fi
           python -u -B -m grow10z_engine.cloud_publisher $PUBLISH_FLAG $SLOT_FLAG
 
