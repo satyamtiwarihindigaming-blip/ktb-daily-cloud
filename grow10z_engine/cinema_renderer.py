@@ -1018,7 +1018,7 @@ def render_v2_video(
             if use_25d:
                 from grow10z_engine.anim_2d_engine import draw_25d_scene
                 kinds = ["exterior_building", "elevator_inside", "dark_corridor", "night_street"]
-                skind = str(b.get("anim_scene") or kinds[beats_tl.index(b) % len(kinds)])
+                skind = str(b.get("anim_scene") or kinds[sum(ord(ch) for ch in str(b.get("beat_id", "0"))) % len(kinds)])
                 draw_25d_scene(canvas, skind, bt, bdur, t, is_horror=(episode.get("slot") == "horror_mystery"))
             else:
                 bd_img = story_img if story_img is not None else backdrops.get(b.get("backdrop", ""))
