@@ -98,6 +98,15 @@
       "instagram_ok": true,
       "instagram_url": "https://www.instagram.com/reel/DgirZYeOydR/",
       "published_at": "2026-12-04T21:33:36.498380+00:00"
+    },
+    {
+      "episode_id": "v4_horror_day01_3am_lift",
+      "slot": "horror_mystery",
+      "youtube_id": "36M1NLYJtm8",
+      "youtube_url": "https://youtu.be/36M1NLYJtm8",
+      "instagram_ok": true,
+      "instagram_url": null,
+      "published_at": "2026-12-05T04:57:36.364383+00:00"
     }
   ]
 }
