@@ -896,7 +896,7 @@ Topic Seed: {topic_hint}
 Analytics Guidance: {win_note}
 
 Rules for MAXIMUM consumption:
-1. Exactly 5 fast beats (`b1_hook`, `b2_pt1`, `b3_pt2`, `b4_pt3`, `b5_loop`).
+1. Write 6 to 10 fast-paced movie beats (`b1_hook`, `b2_...`, ..., `bN_loop`) — do NOT stick to 5; match the story's natural pacing (a new camera angle, location, or reaction every 2-3.5 seconds).
 2. Total spoken words across all 5 beats MUST be 56-74 words (~22-27s punchy delivery).
 3. `spoken_text`: Natural Hindi Devanagari so Gemini Audio TTS pronounces Hinglish smoothly without robotic pauses.
 4. `caption_text`: Crisp UPPERCASE Roman Hinglish display text (exact same meaning, punchy & easy to scan on mute).
@@ -942,7 +942,7 @@ yt_title, yt_desc, yt_tags (list of 5 tags), ig_caption, pinned_comment, beats (
 
 def _validate_episode(ep: Dict[str, Any]) -> bool:
     beats = ep.get("beats")
-    if not isinstance(beats, list) or len(beats) != 5:
+    if not isinstance(beats, list) or not (5 <= len(beats) <= 12):
         return False
     total_words = 0
     for b in beats:
