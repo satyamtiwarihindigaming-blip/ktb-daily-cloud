@@ -1014,14 +1014,21 @@ def render_v2_video(
             canvas.clear(skia.ColorSetRGB(6, 7, 12))
 
             story_img = story_imgs.get(str(b.get("beat_id", "")))
-            bd_img = story_img if story_img is not None else backdrops.get(b.get("backdrop", ""))
-            if bd_img is not None:
-                z = (1.03 if story_img is not None else 1.05) + 0.08 * b_prog
-                canvas.save()
-                canvas.translate(W * 0.5, H * 0.5 + shake_y)
-                canvas.scale(z, z)
-                canvas.drawImage(bd_img, -W * 0.5, -H * 0.5, samp)
-                canvas.restore()
+            use_25d = (episode.get("slot") in ("horror_mystery", "dark_psychology")) and str(b.get("scene_type", "")) not in ("dm_delete_loop", "app_screen_demo")
+            if use_25d:
+                from grow10z_engine.anim_2d_engine import draw_25d_scene
+                kinds = ["exterior_building", "elevator_inside", "dark_corridor", "night_street"]
+                skind = str(b.get("anim_scene") or kinds[bi % len(kinds)])
+                draw_25d_scene(canvas, skind, bt, bdur, t, is_horror=(episode.get("slot") == "horror_mystery"))
+            else:
+                bd_img = story_img if story_img is not None else backdrops.get(b.get("backdrop", ""))
+                if bd_img is not None:
+                    z = (1.03 if story_img is not None else 1.05) + 0.08 * b_prog
+                    canvas.save()
+                    canvas.translate(W * 0.5, H * 0.5 + shake_y)
+                    canvas.scale(z, z)
+                    canvas.drawImage(bd_img, -W * 0.5, -H * 0.5, samp)
+                    canvas.restore()
             if story_img is not None:
                 # Living Video FX: drifting fog bands + subtle horror light flicker + bottom caption gradient
                 fog_x = math.sin(t * 0.9) * 90.0
@@ -1052,8 +1059,8 @@ def render_v2_video(
                 b_col = crimson if b.get("scene_type") in ("chat_ignored", "dm_delete_loop", "exam_pdf_panic", "stop_chatgpt_hook", "chatgpt_boring_hook", "hook_alert") else accent
                 _draw_pill_badge(canvas, badge_txt, W * 0.5, H * 0.145 + shake_y * 0.4, fonts["badge"], b_col, emojis, scale_anim=pop_s)
 
-            # Bespoke Screen-Synced Motion Graphics Scene Stage (skipped when full-bleed story_img is active)
-            if story_img is None:
+            # Bespoke Screen-Synced Motion Graphics Scene Stage (skipped when 2.5D or full-bleed story_img is active)
+            if (not use_25d) and (story_img is None):
                 canvas.save()
                 canvas.translate(0.0, shake_y)
                 st_type = str(b.get("scene_type", ""))
