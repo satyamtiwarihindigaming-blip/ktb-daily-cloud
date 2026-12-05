@@ -939,7 +939,7 @@ def render_v2_video(
     emojis = caches["emojis"]
     dp_img = caches["dp"]
     apps = caches.get("apps", {})
-    story_imgs = _generate_story_visuals(episode, output_mp4.parent)
+    story_imgs = {} if episode.get("slot") in ("horror_mystery", "dark_psychology") else _generate_story_visuals(episode, output_mp4.parent)
     tf = _resolve_bold_typeface()
 
     fonts = {
@@ -1018,7 +1018,7 @@ def render_v2_video(
             if use_25d:
                 from grow10z_engine.anim_2d_engine import draw_25d_scene
                 kinds = ["exterior_building", "elevator_inside", "dark_corridor", "night_street"]
-                skind = str(b.get("anim_scene") or kinds[bi % len(kinds)])
+                skind = str(b.get("anim_scene") or kinds[beats_tl.index(b) % len(kinds)])
                 draw_25d_scene(canvas, skind, bt, bdur, t, is_horror=(episode.get("slot") == "horror_mystery"))
             else:
                 bd_img = story_img if story_img is not None else backdrops.get(b.get("backdrop", ""))
