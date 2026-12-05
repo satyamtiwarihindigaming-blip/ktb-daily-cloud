@@ -879,6 +879,9 @@ def _generate_story_visuals(episode: Dict[str, Any], out_dir: Path) -> Dict[str,
         return {}
     story_imgs: Dict[str, skia.Image] = {}
     url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent?key={api_key}"
+    char_ref_b64: str | None = None
+    char_desc = str(episode.get("character_bible", "")).strip()
+    loc_desc = str(episode.get("location_bible", "")).strip()
     for b in episode.get("beats", []):
         bid = str(b.get("beat_id", ""))
         st = str(b.get("scene_type", ""))
@@ -889,23 +892,35 @@ def _generate_story_visuals(episode: Dict[str, Any], out_dir: Path) -> Dict[str,
             cap = str(b.get("caption_text", "")).strip()
             if not cap:
                 continue
-            mood = "futuristic neon tech aesthetic" if episode.get("slot") == "ai_hacks" else "moody dark cinematic drama"
-            vprompt = f"9:16 vertical photorealistic cinematic scene illustrating: {cap}. {mood}, high contrast, dramatic lighting, NO text or words."
+            mood = "moody dark horror mystery" if episode.get("slot") == "horror_mystery" else "moody dark cinematic drama"
+            vprompt = f"9:16 vertical photorealistic movie still illustrating: {cap}. {mood}, dramatic lighting, NO text or words."
+        full_prompt = vprompt
+        if char_desc:
+            full_prompt = f"Character: {char_desc}. " + full_prompt
+        if loc_desc:
+            full_prompt = f"Location: {loc_desc}. " + full_prompt
+        parts_req: List[Dict[str, Any]] = []
+        if char_ref_b64 is not None:
+            parts_req.append({"inlineData": {"mimeType": "image/png", "data": char_ref_b64}})
+            full_prompt = "Keep the EXACT same character face, hair, and outfit from the reference image. " + full_prompt
+        parts_req.append({"text": full_prompt})
         body = {
-            "contents": [{"parts": [{"text": vprompt}]}],
+            "contents": [{"parts": parts_req}],
             "generationConfig": {"responseModalities": ["IMAGE"]},
         }
         try:
             req = urllib.request.Request(url, data=json.dumps(body).encode("utf-8"), headers={"Content-Type": "application/json"})
-            with urllib.request.urlopen(req, timeout=25) as r:
+            with urllib.request.urlopen(req, timeout=30) as r:
                 data = json.loads(r.read().decode("utf-8"))
             parts = data["candidates"][0]["content"]["parts"]
             b64 = next((p["inlineData"]["data"] for p in parts if "inlineData" in p), None)
             if b64:
+                if char_ref_b64 is None:
+                    char_ref_b64 = b64
                 img_path = out_dir / f"story_{bid}.png"
                 img_path.write_bytes(base64.b64decode(b64))
                 pil = Image.open(img_path).convert("RGBA").resize((W, H), Image.Resampling.LANCZOS)
-                story_imgs[bid] = _pil_rgba_to_skia_bgra(pil, dim=0.88)
+                story_imgs[bid] = _pil_rgba_to_skia_bgra(pil, dim=0.90)
         except Exception as exc:
             print(f"[StoryVisual] Skipped {bid}: {exc}")
     return story_imgs
@@ -1008,7 +1023,15 @@ def render_v2_video(
                 canvas.drawImage(bd_img, -W * 0.5, -H * 0.5, samp)
                 canvas.restore()
             if story_img is not None:
-                # Subtle bottom gradient so kinetic captions pop over full-bleed story visual
+                # Living Video FX: drifting fog bands + subtle horror light flicker + bottom caption gradient
+                fog_x = math.sin(t * 0.9) * 90.0
+                fog_grad = skia.GradientShader.MakeLinear(
+                    points=[(fog_x - 200.0, H * 0.45), (fog_x + W + 200.0, H * 0.85)],
+                    colors=[skia.ColorSetARGB(0, 180, 200, 220), skia.ColorSetARGB(28, 180, 200, 220), skia.ColorSetARGB(0, 180, 200, 220)],
+                )
+                canvas.drawRect(skia.Rect.MakeXYWH(0.0, H * 0.35, W, H * 0.55), skia.Paint(Shader=fog_grad))
+                if not is_tech and (int(t * 14) % 19 == 0):
+                    canvas.drawRect(skia.Rect.MakeWH(W, H), skia.Paint(Color=skia.ColorSetARGB(24, 210, 230, 255)))
                 grad = skia.GradientShader.MakeLinear(
                     points=[(0.0, H * 0.58), (0.0, H)],
                     colors=[skia.ColorSetARGB(0, 4, 7, 14), skia.ColorSetARGB(225, 4, 7, 14)],

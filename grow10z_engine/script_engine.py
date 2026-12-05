@@ -910,7 +910,7 @@ Rules for MAXIMUM consumption:
    - `pinned_comment`: Exact App/Website names + "Follow @grow10z + Comment '<KEYWORD>' for DM!"
 
 Return STRICT JSON only with keys:
-episode_id, slot, hook_badge, cover_headline (2-3 bold words), cover_sub (2-3 words), cover_visual, cover_backdrop,
+episode_id, slot, hook_badge, character_bible (1 concise sentence: exact protagonist age, appearance, outfit), location_bible (1 concise sentence: exact consistent setting & lighting), cover_headline (2-3 bold words), cover_sub (2-3 words), cover_visual, cover_backdrop,
 yt_title, yt_desc, yt_tags (list of 5 tags), ig_caption, pinned_comment, beats (list of 5 dicts with beat_id, badge, scene_type, dm_keyword, visual_prompt, visual_title, visual_sub, visual_points, backdrop, crop_mode, spoken_text, caption_text, highlight_words, sfx)."""
 
     url = (
