@@ -409,7 +409,7 @@ def main() -> None:
     parser.add_argument("--offline", action="store_true")
     parser.add_argument("--audio-only", action="store_true")
     parser.add_argument("--reuse-audio", action="store_true")
-    parser.add_argument("--slot", choices=["ai_hacks", "dark_psychology"], default=None)
+    parser.add_argument("--slot", choices=["horror_mystery", "ai_hacks", "dark_psychology"], default=None)
     args = parser.parse_args()
 
     res = run_v2_pipeline(
