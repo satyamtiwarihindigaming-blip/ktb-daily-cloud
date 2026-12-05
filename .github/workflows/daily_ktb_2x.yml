@@ -22,6 +22,7 @@ on:
         type: choice
         options:
           - auto
+          - horror_mystery
           - ai_hacks
           - dark_psychology
         default: auto
@@ -69,8 +70,8 @@ jobs:
           SLOT_FLAG=""
           SLOT_NAME=""
           if [ "${{ github.event.schedule }}" = "30 4 * * *" ] || [ "${{ github.event.schedule }}" = "15 5 * * *" ]; then
-            SLOT_NAME="ai_hacks"
-            SLOT_FLAG="--slot ai_hacks"
+            SLOT_NAME="horror_mystery"
+            SLOT_FLAG="--slot horror_mystery"
           elif [ "${{ github.event.schedule }}" = "30 13 * * *" ] || [ "${{ github.event.schedule }}" = "15 14 * * *" ]; then
             SLOT_NAME="dark_psychology"
             SLOT_FLAG="--slot dark_psychology"

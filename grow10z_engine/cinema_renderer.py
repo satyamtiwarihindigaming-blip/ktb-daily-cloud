@@ -882,7 +882,7 @@ def _generate_story_visuals(episode: Dict[str, Any], out_dir: Path) -> Dict[str,
     for b in episode.get("beats", []):
         bid = str(b.get("beat_id", ""))
         st = str(b.get("scene_type", ""))
-        if bid == "b5_loop" or st in ("dm_delete_loop", "app_screen_demo"):
+        if st in ("dm_delete_loop", "app_screen_demo"):
             continue
         vprompt = str(b.get("visual_prompt", "")).strip()
         if not vprompt:

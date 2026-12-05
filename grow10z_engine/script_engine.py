@@ -31,6 +31,85 @@ AVAILABLE_BACKDROPS: List[str] = [
 
 
 CURATED_EPISODES: List[Dict[str, Any]] = [
+    # ---------- SLOT 1 (V4 HORROR): DAY 01 / 30 — 3 AM LIFT MYSTERY ----------
+    {
+        "episode_id": "v4_horror_day01_3am_lift",
+        "slot": "horror_mystery",
+        "hook_badge": "DAY 01 / 30 • 3:00 AM 👁️",
+        "cover_headline": "3 AM LIFT",
+        "cover_sub": "KHUD KYUN RUKI? 😰",
+        "cover_backdrop": "psych_01_neon_rain",
+        "yt_title": "Day 01/30: Raat 3 Baje Lift 13th Floor Par Kyun Ruki? 👁️ #shorts #horror",
+        "yt_desc": (
+            "30 Days 10K Challenge — Day 01/30.\n"
+            "Raat 3 baje akela lift me phans jao aur 13th floor ka button khud dab jaye toh kya karoge?\n\n"
+            "#shorts #horrorstory #mystery #grow10z"
+        ),
+        "yt_tags": ["hindi horror story", "3am lift horror", "creepy mystery shorts", "grow10z", "shorts"],
+        "ig_caption": (
+            "DAY 01 / 30 — Raat 3 baje lift khud 13th floor par kyun ruki? 👁️😨\n\n"
+            "End tak dekhna... Day 02 miss mat karna, abhi Follow kar lo! 👇\n\n"
+            "#horrorstories #scaryreels #mysteryindia #30daychallenge #grow10z"
+        ),
+        "pinned_comment": "DAY 01 / 30 — Agar aapke saath raat 3 baje aisa ho toh aap kya karoge? 👇😨",
+        "beats": [
+            {
+                "beat_id": "b1_hook",
+                "badge": "DAY 01 / 30 • 3:00 AM",
+                "visual_prompt": "9:16 vertical photorealistic horror scene inside a dark dimly lit elevator at 3am, flickering cold fluorescent light, eerie shadows, CCTV grain aesthetic, NO text or words",
+                "backdrop": "psych_01_neon_rain",
+                "crop_mode": "center",
+                "spoken_text": "रात के तीन बजे अगर लिफ्ट अचानक तेरहवें फ्लोर पर रुक जाए, तो बाहर मत झांकना।",
+                "caption_text": "RAAT 3 BAJE LIFT 13TH FLOOR PAR RUKE, TOH BAHAR MAT JHANKNA",
+                "highlight_words": ["3", "BAJE", "13TH", "MAT", "JHANKNA"],
+                "sfx": "slam_drop",
+            },
+            {
+                "beat_id": "b2_pt1",
+                "badge": "01 • EMPTY CORRIDOR",
+                "visual_prompt": "9:16 vertical moody horror shot of a glowing red elevator button number 13 pressed by itself in a dark metal elevator panel, dramatic shadows, photorealistic, NO text",
+                "backdrop": "psych_01_neon_rain",
+                "crop_mode": "center",
+                "spoken_text": "अमन नाइट शिफ्ट से लौट रहा था। लिफ्ट खाली थी, पर अचानक तेरह नंबर का बटन खुद जल उठा।",
+                "caption_text": "LIFT KHALI THI, PAR 13 NUMBER KA BUTTON KHUD JAL UTHA",
+                "highlight_words": ["13", "BUTTON", "KHUD"],
+                "sfx": "radar_lock",
+            },
+            {
+                "beat_id": "b3_pt2",
+                "badge": "02 • THE DOOR OPENS",
+                "visual_prompt": "9:16 vertical creepy horror scene of elevator doors slowly opening into a pitch black foggy apartment hallway, single flickering bulb far away, cinematic suspense, NO text",
+                "backdrop": "psych_01_neon_rain",
+                "crop_mode": "center",
+                "spoken_text": "दरवाज़ा खुला तो सामने सिर्फ घना अंधेरा था। और कोने से किसी के धीरे-धीरे चलने की आवाज़ आई।",
+                "caption_text": "DARWAZA KHULA TOH ANDHERE SE KADMON KI AAWAZ AAYI",
+                "highlight_words": ["ANDHERE", "KADMON", "AAWAZ"],
+                "sfx": "glitch_riser",
+            },
+            {
+                "beat_id": "b4_pt3",
+                "badge": "03 • BEHIND THE GLASS",
+                "visual_prompt": "9:16 vertical terrifying horror close-up of a shadowy silhouette with faint glowing eyes standing in the mist just outside an elevator, dramatic rim lighting, photorealistic, NO text",
+                "backdrop": "psych_01_neon_rain",
+                "crop_mode": "center",
+                "spoken_text": "अमन ने कांपते हाथ से क्लोज़ बटन दबाया, तभी शीशे में उसे अपने ठीक पीछे कोई खड़ा दिखा।",
+                "caption_text": "CLOSE BUTTON DABATE HI SHEESHE MEIN PEECHE KOI KHADA DIKHA",
+                "highlight_words": ["SHEESHE", "PEECHE", "KHADA"],
+                "sfx": "slam_drop",
+            },
+            {
+                "beat_id": "b5_loop",
+                "badge": "DAY 02 KAL • FOLLOW 👁️",
+                "visual_prompt": "9:16 vertical eerie horror shot of an empty elevator closing its doors while a dark handprint slowly fades on the inside glass, moody blue-red lighting, NO text",
+                "backdrop": "psych_01_neon_rain",
+                "crop_mode": "center",
+                "spoken_text": "सिक्योरिटी गार्ड ने कहा तेरहवां फ्लोर सालों से सील है। डे टू के लिए अभी फॉलो कर लो।",
+                "caption_text": "GUARD BOLA 13TH FLOOR SAALON SE SEAL HAI — DAY 02 KE LIYE FOLLOW KARO",
+                "highlight_words": ["13TH", "SEAL", "DAY", "02", "FOLLOW"],
+                "sfx": "ui_pop",
+            },
+        ],
+    },
     # ---------- SLOT 1 (V3.3): AI HACKS — CHATGPT 10X PROMPT FORMULA ----------
     {
         "episode_id": "v3_ai_003_chatgpt_10x_prompt",
@@ -894,7 +973,7 @@ def pick_next_episode(
     """Select next unposted curated episode or dynamically build a fresh Gemini episode."""
     # Alternate slots naturally based on count if not explicitly specified
     if not preferred_slot:
-        preferred_slot = "ai_hacks" if len(posted_ids) % 2 == 0 else "dark_psychology"
+        preferred_slot = "horror_mystery" if len(posted_ids) % 2 == 0 else "dark_psychology"
 
     for ep in CURATED_EPISODES:
         if ep["episode_id"] not in posted_ids and ep["slot"] == preferred_slot:
