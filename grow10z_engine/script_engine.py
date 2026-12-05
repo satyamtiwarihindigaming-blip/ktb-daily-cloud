@@ -851,14 +851,14 @@ CURATED_EPISODES: List[Dict[str, Any]] = [
 
 
 DYNAMIC_TOPIC_SEEDS: List[Dict[str, str]] = [
-    {"slot": "ai_hacks", "topic": "3 Hidden Chrome Extensions jo students aur coders ke 2 ghante roz bachati hain"},
+    {"slot": "horror_mystery", "topic": "Raat 2:47 AM par ek unknown number se missed call aur bahar kadmon ki aawaz"},
     {"slot": "dark_psychology", "topic": "Overthinking band karne ka 1 psychological switch jab raat ko neend na aaye"},
-    {"slot": "ai_hacks", "topic": "Free AI Resume & Interview hack jo freshers ko shortlist karwa sakta hai"},
+    {"slot": "horror_mystery", "topic": "Foggy highway par akeli white car aur rear-view mirror me dikhta saya"},
     {"slot": "dark_psychology", "topic": "Log tumhari ijjat tabhi karte hain jab tum 'No' bolna seekh lete ho — 3 rules"},
-    {"slot": "ai_hacks", "topic": "Apni normal photo ko 0 rupaye mein studio luxury portrait banane ki AI trick"},
-    {"slot": "dark_psychology", "topic": "Karna aur middle-class hustler ka dard: jab talent ho par support zero ho"},
-    {"slot": "ai_hacks", "topic": "Coding aur notes seekhne ka 10x fast AI Feynman prompt formula"},
-    {"slot": "dark_psychology", "topic": "Akele rehna seekh lo — 20s mein sabse bada superpower yahi hai"},
+    {"slot": "horror_mystery", "topic": "Purani haveli ke band kamre ka rusted lock aur sheeshe me khud hilti parchhai"},
+    {"slot": "dark_psychology", "topic": "3-Second Eye Contact rule: baat karte waqt nazar churane wale ka dimaag kaise pakde"},
+    {"slot": "horror_mystery", "topic": "Raat ki aakhri local train ka khali dabba aur flickering light me window reflection"},
+    {"slot": "dark_psychology", "topic": "6 mahine gayab ho jao bina kisi ko bataye — The Quiet Comeback psychology"},
 ]
 
 
@@ -982,10 +982,11 @@ def pick_next_episode(
         if ep["episode_id"] not in posted_ids:
             return ep
 
-    # Dynamic expansion via Gemini 2.5 Flash
+    # Dynamic expansion via Gemini 2.5 Flash (strictly matching preferred_slot)
     idx = len(posted_ids)
-    seed = DYNAMIC_TOPIC_SEEDS[idx % len(DYNAMIC_TOPIC_SEEDS)]
-    ep_id = f"v2_dyn_{idx + 1:03d}_{seed['slot'][:4]}"
+    slot_seeds = [s for s in DYNAMIC_TOPIC_SEEDS if s["slot"] == preferred_slot] or DYNAMIC_TOPIC_SEEDS
+    seed = slot_seeds[idx % len(slot_seeds)]
+    ep_id = f"v4_dyn_{idx + 1:03d}_{seed['slot'][:6]}"
     key = gemini_api_key or os.environ.get("GEMINI_API_KEY", "")
     ai_ep = _generate_gemini_episode(seed["slot"], seed["topic"], viral_learnings or {}, ep_id, key)
     if ai_ep:
