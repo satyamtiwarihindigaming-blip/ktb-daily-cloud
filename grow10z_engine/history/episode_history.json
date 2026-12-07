@@ -152,6 +152,15 @@
       "instagram_ok": true,
       "instagram_url": "https://www.instagram.com/reel/Dgn0OyQxavC/",
       "published_at": "2026-12-06T21:27:05.685118+00:00"
+    },
+    {
+      "episode_id": "v2_psych_001_silence_power_r18",
+      "slot": "dark_psychology",
+      "youtube_id": "VIPuC7YtmJI",
+      "youtube_url": "https://youtu.be/VIPuC7YtmJI",
+      "instagram_ok": true,
+      "instagram_url": null,
+      "published_at": "2026-12-07T15:59:43.188293+00:00"
     }
   ]
 }
