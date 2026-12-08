@@ -170,6 +170,15 @@
       "instagram_ok": true,
       "instagram_url": "https://www.instagram.com/reel/Dgp6Ll6hZLG/",
       "published_at": "2026-12-07T16:57:28.600366+00:00"
+    },
+    {
+      "episode_id": "v4_dyn_020_dark_p",
+      "slot": "dark_psychology",
+      "youtube_id": "3N6Xk9-8V78",
+      "youtube_url": "https://youtu.be/3N6Xk9-8V78",
+      "instagram_ok": true,
+      "instagram_url": null,
+      "published_at": "2026-12-08T03:37:40.215868+00:00"
     }
   ]
 }
