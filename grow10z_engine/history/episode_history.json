@@ -206,6 +206,15 @@
       "instagram_ok": true,
       "instagram_url": "https://www.instagram.com/reel/DgtU73DOR4m/",
       "published_at": "2026-12-09T00:48:58.502202+00:00"
+    },
+    {
+      "episode_id": "v3_ai_001_kal_exam_100page_pdf_r24",
+      "slot": "ai_hacks",
+      "youtube_id": "IBdAUtCj1Zw",
+      "youtube_url": "https://youtu.be/IBdAUtCj1Zw",
+      "instagram_ok": true,
+      "instagram_url": null,
+      "published_at": "2026-12-09T18:16:33.185734+00:00"
     }
   ]
 }
