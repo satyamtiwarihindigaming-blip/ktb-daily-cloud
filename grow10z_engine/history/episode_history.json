@@ -323,6 +323,15 @@
       "instagram_ok": true,
       "instagram_url": "https://www.instagram.com/reel/Dg5nstFTjGX/",
       "published_at": "2026-12-13T19:23:52.737482+00:00"
+    },
+    {
+      "episode_id": "v2_ai_001_3_free_ai_websites_r37",
+      "slot": "ai_hacks",
+      "youtube_id": "poPFCTSbCes",
+      "youtube_url": "https://youtu.be/poPFCTSbCes",
+      "instagram_ok": false,
+      "instagram_url": null,
+      "published_at": "2026-12-14T04:31:16.386750+00:00"
     }
   ]
 }
