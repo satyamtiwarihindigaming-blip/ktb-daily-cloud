@@ -431,6 +431,15 @@
       "instagram_ok": false,
       "instagram_url": null,
       "published_at": "2026-12-18T19:00:10.694643+00:00"
+    },
+    {
+      "episode_id": "v2_ai_002_chatgpt_prompt_hack_r49",
+      "slot": "ai_hacks",
+      "youtube_id": "5QiqRGYZsT0",
+      "youtube_url": "https://youtu.be/5QiqRGYZsT0",
+      "instagram_ok": false,
+      "instagram_url": null,
+      "published_at": "2026-12-19T10:15:02.108065+00:00"
     }
   ]
 }

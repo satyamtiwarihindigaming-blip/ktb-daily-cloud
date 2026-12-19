@@ -1,10 +1,10 @@
 {
   "winning_slot": "dark_psychology",
-  "note": "Top performing Grow10z pillar: 'dark_psychology' (avg score 257.1). Keep 0-2.5s hook aggressive and end with a tight seamless loop.",
+  "note": "Top performing Grow10z pillar: 'dark_psychology' (avg score 259.1). Keep 0-2.5s hook aggressive and end with a tight seamless loop.",
   "stats_by_slot": {
-    "dark_psychology": 257.1,
     "ai_hacks": 11.4,
-    "horror_mystery": 1.0
+    "horror_mystery": 1.0,
+    "dark_psychology": 259.1
   },
-  "updated_at": "2026-12-18T18:58:47.850487+00:00"
+  "updated_at": "2026-12-19T10:14:17.047898+00:00"
 }
