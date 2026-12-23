@@ -584,6 +584,15 @@
       "instagram_ok": false,
       "instagram_url": null,
       "published_at": "2026-12-23T19:40:19.526872+00:00"
+    },
+    {
+      "episode_id": "v3_psych_001_ignore_3sec_trap_r66",
+      "slot": "dark_psychology",
+      "youtube_id": "G2yLqPBYfrI",
+      "youtube_url": "https://youtu.be/G2yLqPBYfrI",
+      "instagram_ok": false,
+      "instagram_url": null,
+      "published_at": "2026-12-23T20:00:26.559322+00:00"
     }
   ]
 }
