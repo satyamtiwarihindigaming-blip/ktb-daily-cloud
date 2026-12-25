@@ -638,6 +638,15 @@
       "instagram_ok": false,
       "instagram_url": null,
       "published_at": "2026-12-25T11:43:29.370241+00:00"
+    },
+    {
+      "episode_id": "v3_ai_003_chatgpt_10x_prompt_r72",
+      "slot": "ai_hacks",
+      "youtube_id": "Ey21avtrPlA",
+      "youtube_url": "https://youtu.be/Ey21avtrPlA",
+      "instagram_ok": false,
+      "instagram_url": null,
+      "published_at": "2026-12-25T12:10:06.758444+00:00"
     }
   ]
 }
