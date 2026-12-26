@@ -674,6 +674,15 @@
       "instagram_ok": false,
       "instagram_url": null,
       "published_at": "2026-12-26T11:12:30.428002+00:00"
+    },
+    {
+      "episode_id": "v4_dyn_076_dark_p",
+      "slot": "dark_psychology",
+      "youtube_id": "FXeJtZsUidI",
+      "youtube_url": "https://youtu.be/FXeJtZsUidI",
+      "instagram_ok": false,
+      "instagram_url": null,
+      "published_at": "2026-12-26T18:16:08.730683+00:00"
     }
   ]
 }
