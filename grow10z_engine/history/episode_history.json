@@ -710,6 +710,15 @@
       "instagram_ok": false,
       "instagram_url": null,
       "published_at": "2026-12-27T11:46:45.570888+00:00"
+    },
+    {
+      "episode_id": "v4_dyn_080_dark_p",
+      "slot": "dark_psychology",
+      "youtube_id": "BRgNDAYL110",
+      "youtube_url": "https://youtu.be/BRgNDAYL110",
+      "instagram_ok": false,
+      "instagram_url": null,
+      "published_at": "2026-12-27T18:32:31.821085+00:00"
     }
   ]
 }
