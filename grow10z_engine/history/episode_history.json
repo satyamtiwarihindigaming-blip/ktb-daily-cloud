@@ -737,6 +737,15 @@
       "instagram_ok": false,
       "instagram_url": null,
       "published_at": "2026-12-28T13:44:45.689231+00:00"
+    },
+    {
+      "episode_id": "v3_ai_002_stop_using_chatgpt_r83",
+      "slot": "ai_hacks",
+      "youtube_id": "1aPaQyNqNdQ",
+      "youtube_url": "https://youtu.be/1aPaQyNqNdQ",
+      "instagram_ok": false,
+      "instagram_url": null,
+      "published_at": "2026-12-28T14:11:36.933957+00:00"
     }
   ]
 }
