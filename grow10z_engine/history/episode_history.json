@@ -728,6 +728,15 @@
       "instagram_ok": false,
       "instagram_url": null,
       "published_at": "2026-12-27T18:55:15.942775+00:00"
+    },
+    {
+      "episode_id": "v4_dyn_082_horror",
+      "slot": "horror_mystery",
+      "youtube_id": "r8QZZu4iPcU",
+      "youtube_url": "https://youtu.be/r8QZZu4iPcU",
+      "instagram_ok": false,
+      "instagram_url": null,
+      "published_at": "2026-12-28T13:44:45.689231+00:00"
     }
   ]
 }
