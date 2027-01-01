@@ -872,6 +872,15 @@
       "instagram_ok": false,
       "instagram_url": null,
       "published_at": "2027-01-01T13:37:57.212244+00:00"
+    },
+    {
+      "episode_id": "v4_dyn_098_dark_p",
+      "slot": "dark_psychology",
+      "youtube_id": "mP1bdx9UVlY",
+      "youtube_url": "https://youtu.be/mP1bdx9UVlY",
+      "instagram_ok": false,
+      "instagram_url": null,
+      "published_at": "2027-01-01T20:57:56.105101+00:00"
     }
   ]
 }
