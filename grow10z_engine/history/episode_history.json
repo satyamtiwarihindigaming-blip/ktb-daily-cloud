@@ -899,6 +899,15 @@
       "instagram_ok": false,
       "instagram_url": null,
       "published_at": "2027-01-02T11:41:43.050037+00:00"
+    },
+    {
+      "episode_id": "v4_horror_day01_3am_lift_r101",
+      "slot": "horror_mystery",
+      "youtube_id": "HGyULhd6U8M",
+      "youtube_url": "https://youtu.be/HGyULhd6U8M",
+      "instagram_ok": false,
+      "instagram_url": null,
+      "published_at": "2027-01-02T12:10:50.956114+00:00"
     }
   ]
 }
